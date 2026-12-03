@@ -65,7 +65,8 @@ The user answers the basic questions
         [LLM]   read_trial()       Claude answers the fixed question list (section 4),
                                    each answer with a quote, plus a one-sentence summary
         [fixed] check_read()       quotes must appear word for word in the trial text,
-                                   banned words blocked; else 1 retry, then "doesn't say"
+                                   banned words blocked; else 1 retry, then the answer is
+                                   flagged (quote_ok: false), not silently changed
         [fixed] save_read()        cache in Postgres (no patient data in it)
    -> [fixed] drop trials where question 0 says "not for breast cancer"
    -> [fixed] next_questions()     follow-ups that split the remaining trials, max about 6
@@ -356,6 +357,10 @@ my-work/clinical-trials/
    It must run before `reader.py` exists: with no reader, every answer scores as wrong.
 6. `reader.py`, built against the eval: first prompt, run the eval, read the mistakes,
    improve, run again. Each run saved in `evals/runs/`.
+   First run 2026-12-03 (Sonnet 5.5, prompt v1, effort medium): $0.88 for 90 calls,
+   1.6 min, 296 of 296 quotes real, 0 non-breast trials shown. Agreement with the
+   unreviewed drafts: 351 of 390 answers; this is Claude vs. Claude, not proof.
+   Rule: do not tune the prompt against unreviewed drafts; review first.
 7. `matching.py`, follow-up questions, result groups. Add made-up patients and the
    level 2 eval (grouping).
 8. `pdf.py`, the Download button, then try the Share button on a real phone.

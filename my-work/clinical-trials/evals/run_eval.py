@@ -17,6 +17,8 @@ starting point step 6 improves on.
 import argparse
 import json
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,7 +31,8 @@ from questions import QUESTION_IDS, trial_text  # noqa: E402
 from scoring import KINDS, score  # noqa: E402
 
 RUNS = ROOT / "evals" / "runs"
-HEADLINE = ["too_permissive", "missing"]  # The numbers that must not go up between runs.
+HEADLINE = ["too_permissive", "missing"]
+WORKERS = 5  # Trials read at the same time.  # The numbers that must not go up between runs.
 
 
 # ---------------------------------------------------------------------------
@@ -45,9 +48,37 @@ def readings_from_reader(trial_ids: list[str], repeats: int, model: str | None) 
         print("reader.py does not exist yet (build step 6): every answer counts as missing.\n")
         return [{} for _ in range(repeats)], {"reader": "not built yet"}
     snapshot = golden.load_snapshot()
-    readings = [{n: reader.read_trial(snapshot[n], model=model)["labels"] for n in trial_ids} for _ in range(repeats)]
-    return readings, {"reader": "reader.py", "model": model or reader.DEFAULT_MODEL,
-                      "prompt_version": reader.PROMPT_VERSION}
+    jobs = [(r, n) for r in range(repeats) for n in trial_ids]
+    readings = [{} for _ in range(repeats)]
+    details, failures = [], []
+    started = time.monotonic()
+    print(f"Reading {len(trial_ids)} trials x {repeats} repeats = {len(jobs)} calls to Claude "
+          f"({model or reader.DEFAULT_MODEL}), {WORKERS} at a time...")
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = {pool.submit(reader.read_trial, snapshot[n], model): (r, n) for r, n in jobs}
+        for done, future in enumerate(as_completed(futures), start=1):
+            r, n = futures[future]
+            try:
+                result = future.result()
+            except Exception as error:  # One failed call must not stop the run; it counts as missing.
+                failures.append({"repeat": r + 1, "nct_id": n, "error": f"{type(error).__name__}: {error}"[:300]})
+                continue
+            readings[r][n] = result["labels"]
+            details.append({"repeat": r + 1, "nct_id": n, **{k: result[k] for k in
+                            ("summary", "problems", "retried", "model", "usage", "cost_usd", "seconds")}})
+            if done % 10 == 0 or done == len(jobs):
+                print(f"   {done}/{len(jobs)} done")
+    cost = sum(d["cost_usd"] for d in details)
+    meta = {"reader": "reader.py", "model": model or reader.DEFAULT_MODEL, "prompt_version": reader.PROMPT_VERSION,
+            "effort": reader.EFFORT, "calls": len(jobs), "failed_calls": failures,
+            "retried": sum(d["retried"] for d in details),
+            "still_flagged": sum(bool(d["problems"]) for d in details),
+            "cost_usd": round(cost, 4), "minutes": round((time.monotonic() - started) / 60, 1),
+            "tokens": {k: sum(d["usage"][k] for d in details) for k in ("input", "output", "cache_write", "cache_read")},
+            "details": sorted(details, key=lambda d: (d["nct_id"], d["repeat"]))}
+    print(f"\nCost ${meta['cost_usd']:.2f} in {meta['minutes']} min. Retries {meta['retried']}, still flagged "
+          f"after retry {meta['still_flagged']}, failed calls {len(failures)}.\n")
+    return readings, meta
 
 
 def readings_from_drafts(data: dict) -> list[dict]:

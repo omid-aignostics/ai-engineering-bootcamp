@@ -13,7 +13,8 @@ Status: build steps 1-4 of 9 done (Session 4 milestone):
   2026-12-03: a search saved on one server was loaded on a newly created one.
 
 Step 5 (golden set and eval script) done on 2026-12-03, with Claude's draft labels waiting
-for human review on `label_page.py`. Next: step 6, `reader.py` (Claude reads each trial).
+for human review on `label_page.py`. Step 6 started: `reader.py` (Claude Sonnet 5.5 reads each
+trial; `python reader.py NCT07173751` reads one), first eval run saved in `evals/runs/`.
 
 ## Deploy on Render
 
