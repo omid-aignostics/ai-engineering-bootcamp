@@ -127,26 +127,41 @@ Forget: every save and load also deletes profiles unused for 30 days
     everyone. This stops guessing spread over many addresses. The cost: an attack can
     briefly block real users from loading. That is acceptable for v1.
 
-## 4. Fixed question list (draft)
+## 4. Fixed question list (version 1, in `questions.py`)
 
-For every trial, Claude answers each question with "the trial accepts this", "the trial
-rules this out" or "the trial text doesn't say", plus the exact sentence it is based on.
-The follow-up questions the user sees come from questions 1-8.
+For every trial, Claude (and the human labeller) answers each question about **patients
+with** the condition, with one of five options, plus the exact sentence it is based on:
+
+| Option | Meaning | Example (question 2, spread) |
+|---|---|---|
+| Required | only patients with this can join | "metastatic disease required" |
+| Ruled out | patients with this cannot join | "no distant metastases" |
+| Allowed | with or without this is fine | "early or metastatic" |
+| Depends | only under conditions (a note says which) | "treated, stable brain metastases" |
+| Doesn't say | the text does not cover it | |
+
+Why five and not three (changed 2026-12-03): with only "accepts / rules out / doesn't
+say", a trial only for metastatic cancer and a trial that also takes it would both be
+"accepts", but only the first should rule out a patient whose cancer has not spread.
 
 0. Is this trial for people with breast cancer? (Never shown to the user; it filters the
-   search, see section 6.) "Accepts" also covers trials open to several cancer types,
-   breast cancer among them. "Doesn't say" keeps the trial, in the "Maybe" group.
+   search, see section 6.) Required = breast cancer only; Allowed = several cancer types,
+   breast cancer among them; Ruled out = not for breast cancer (the app drops it).
    Claude reads title, conditions and rules, so it can see through typos ("Beast
    Cancer") and medical terms ("intraductal carcinoma") that a word filter would miss.
-1. Type: hormone-sensitive (HR+), HER2-positive, triple-negative
+1a. Hormone receptor-positive (HR+, ER+ or PR+)?
+1b. HER2-positive? (HER2-low is not HER2-positive.)
+1c. Triple-negative?
 2. Has the cancer spread to other parts of the body?
 3. Has it spread to the brain?
 4. Chemotherapy before?
 5. Hormone therapy before?
 6. HER2-targeted treatment before?
 7. Can the patient manage daily activities alone? (Doctors measure this with the "ECOG"
-   score; trials often require a good score.)
+   score; trials often require 0-1.)
 8. Newly diagnosed and not treated yet?
+
+The labelling guidance for each question is in `questions.py` and on the labelling page.
 
 Age and sex come from the registry's structured fields, not from Claude.
 
@@ -250,9 +265,19 @@ Also measured on every run: quotes found word for word (100%), recruiting status
    - NCT07806266, "Beast Cancer" typo: must be kept;
    - NCT07311083, condition only "Microbiome": must be kept.
    Question 0 is cheap to label, so label it for all 30 trials.
-2. Answer questions 0-8 for each trial by hand, each with the quote it is based on, or
-   "doesn't say". Do this before seeing any Claude output, so it cannot sway the labels.
-3. Save as `data/golden/reading_v1.json`, one entry per trial.
+2. Answer questions 0-8 for each trial, each with the quote it is based on, or
+   "doesn't say". The ideal is a human, before seeing any Claude output.
+   **What happened instead (2026-12-03):** the user asked Claude to draft all labels, to
+   be corrected later. The risks: the eval partly measures Claude agreeing with Claude,
+   and a reviewer tends to accept a draft (anchoring). Limits on that:
+   - every label records who wrote it (`"by": "claude-draft"` or `"human"`) and keeps
+     Claude's original answer (`draft_answer`), so we can count how many the human changed;
+   - a trial counts as golden only after review on `label_page.py` ("Save as reviewed");
+   - the eval reports scores on reviewed trials only, and drafts separately, marked.
+3. Saved in `data/golden/reading_v1.json` (30 trials: question 0 for all, all questions for
+   the 10 in `questions.FULL_SET`). `pytest` checks the file: every answer valid, every
+   quote found word for word, "Depends" always with a note.
+   Review: `streamlit run label_page.py --server.port 8502`.
 4. Later: grow to about 30 trials, adding more of the kinds Claude gets wrong. Add 20-30
    made-up patients with the expected group per trial, for level 2.
 
@@ -313,7 +338,8 @@ my-work/clinical-trials/
 3. `trials.py` and `POST /search` (basic answers only, no grouping yet).
 4. `profiles.py`, Render Postgres, save/load/delete, Streamlit pages, deploy, README, CLAUDE.md.
    **Session 4 is done here.**
-5. Golden set: label 10 trials by hand (section 8), then write `evals/run_eval.py`.
+5. Golden set: label 10 trials (section 8), then write `evals/run_eval.py`.
+   Done 2026-12-03 as Claude drafts; human review on `label_page.py` still to do.
    It must run before `reader.py` exists: with no reader, every answer scores as wrong.
 6. `reader.py`, built against the eval: first prompt, run the eval, read the mistakes,
    improve, run again. Each run saved in `evals/runs/`.

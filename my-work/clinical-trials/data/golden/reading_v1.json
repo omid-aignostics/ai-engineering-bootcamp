@@ -1,0 +1,1098 @@
+{
+ "questions_version": 1,
+ "snapshot": "data/trials_snapshot.json",
+ "trials": {
+  "NCT06952803": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "ruled_out",
+     "quote": "Men With High-risk Prostate Cancer With a BRCA Mutation",
+     "note": "Prostate cancer trial; matched the search only through the keyword 'Breast cancer gene (BRCA) mutation'.",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT07281833": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "HR+/HER2- Advanced Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT05362760": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Hormone Receptor Positive HER2 Negative Locally Advanced or Metastatic Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT07405801": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Participants With Advanced Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06380751": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "BRCA1, BRCA2, or PALB2m Advanced Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT05878314": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Treatment Decisions in HR+ and HER2- Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06435429": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Participants With Metastatic HER2-positive Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06708910": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "HER2 Positive Breast Carcinoma",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06631092": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Neoadjuvant Triple-negative Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT04895709": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "allowed",
+     "quote": "Triple Negative Breast Neoplasms",
+     "note": "Several solid cancers; triple-negative breast cancer is one of the listed conditions.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    }
+   }
+  },
+  "NCT05914961": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Early and Metastatic Triple-negative Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06486883": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "HER2-low/Ultralow Advanced Breast Cancer Patients",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06266026": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "allowed",
+     "quote": "presenting for intensified aftercare after a history of breast cancer",
+     "note": "Borderline: mainly a screening study of women without cancer; women in aftercare after breast cancer can join the diagnostics cohort.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    }
+   }
+  },
+  "NCT06483477": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Dermatitis During Adjuvant Irradiation for BREAst Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT03424005": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Patients With Metastatic or Locally Advanced Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT06274515": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Mechanisms of Resistance to Breast Cancer Therapies",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT05142787": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "allowed",
+     "quote": "Patients requiring breast lesion/axillary node marking and excision",
+     "note": "Borderline: breast lesions to be removed; not all are cancer.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    }
+   }
+  },
+  "NCT06416293": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Expanded Structures in Breast Cancer Care",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT04902937": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Adjuvant Radiotherapy of Non-metastatic Breast Carcinoma",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT05462457": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "TAD in Primary Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT04585750": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "allowed",
+     "quote": "Locally advanced or metastatic solid malignancy with a TP53 Y220C mutation",
+     "note": "Any solid cancer with a TP53 Y220C mutation; breast cancer is among the listed conditions.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1a": {
+     "answer": "allowed",
+     "quote": "ER/PR Positive Breast Cancer",
+     "note": "All breast cancer types listed in conditions; the TP53 Y220C mutation is what matters.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1b": {
+     "answer": "allowed",
+     "quote": "HER2+ Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1c": {
+     "answer": "allowed",
+     "quote": "Triple Negative Breast Cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q2": {
+     "answer": "allowed",
+     "quote": "Locally advanced or metastatic solid malignancy",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q3": {
+     "answer": "depends",
+     "quote": "Brain metastases, unless neurologically stable and do not require steroids to treat associated neurological symptoms",
+     "note": "Only if stable and no steroids needed.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q4": {
+     "answer": "allowed",
+     "quote": "Previously treated with one or more lines of anticancer therapy and progressive disease",
+     "note": "Needs at least one earlier cancer treatment of any kind.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q5": {
+     "answer": "allowed",
+     "quote": "Previously treated with one or more lines of anticancer therapy and progressive disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q6": {
+     "answer": "allowed",
+     "quote": "Previously treated with one or more lines of anticancer therapy and progressive disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern Cooperative Oncology Group (ECOG) status of 0 or 1",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "ruled_out",
+     "quote": "Previously treated with one or more lines of anticancer therapy and progressive disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT07806266": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Have a diagnosis of MBC (Breast cancer that has spread to another part of the body)",
+     "note": "Condition field has the typo 'Beast Cancer'.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q1b": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q1c": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q2": {
+     "answer": "required",
+     "quote": "Have a diagnosis of MBC (Breast cancer that has spread to another part of the body), including de novo MBC patients.",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q3": {
+     "answer": "depends",
+     "quote": "Patients with brain metastases will be included, providing there is no associated major cognitive impairment.",
+     "note": "Only without major cognitive impairment.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q4": {
+     "answer": "allowed",
+     "quote": "including chemotherapy, hormone therapy, targeted agents",
+     "note": "Questionnaire study; any treatment for metastatic cancer, past or current.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q5": {
+     "answer": "allowed",
+     "quote": "including chemotherapy, hormone therapy, targeted agents",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q6": {
+     "answer": "allowed",
+     "quote": "targeted agents (anti-HER2",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q7": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q8": {
+     "answer": "ruled_out",
+     "quote": "Have received (patients under observation) or currently receiving treatment for MBC",
+     "note": "Must have had, or be getting, treatment for metastatic cancer.",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT07311083": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Histologically confirmed diagnosis of non-metastatic triple-negative breast cancer (TNM stage I-III)",
+     "note": "Condition field says only 'Microbiome'.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "ruled_out",
+     "quote": "non-metastatic triple-negative breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q1b": {
+     "answer": "ruled_out",
+     "quote": "non-metastatic triple-negative breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q1c": {
+     "answer": "required",
+     "quote": "non-metastatic triple-negative breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q2": {
+     "answer": "ruled_out",
+     "quote": "Advanced stage of disease with metastases",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q3": {
+     "answer": "ruled_out",
+     "quote": "Advanced stage of disease with metastases",
+     "note": "Brain metastases are metastases.",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q4": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q5": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q6": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q7": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "Only 'able to complete the questionnaires independently'; no ECOG rule.",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q8": {
+     "answer": "depends",
+     "quote": "with planned neoadjuvant chemotherapy and immunotherapy",
+     "note": "Newly diagnosed and about to start neoadjuvant treatment; the title says 'under' treatment, so patients may have started already.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    }
+   }
+  },
+  "NCT05696626": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Locally advanced and/or metastatic ER+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "required",
+     "quote": "Histological or cytological confirmation of ER+/HER2 - disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1b": {
+     "answer": "ruled_out",
+     "quote": "Histological or cytological confirmation of ER+/HER2 - disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q1c": {
+     "answer": "ruled_out",
+     "quote": "Histological or cytological confirmation of ER+/HER2 - disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q2": {
+     "answer": "allowed",
+     "quote": "Locally advanced and/or metastatic ER+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q3": {
+     "answer": "depends",
+     "quote": "Brain metastases are allowed only if the following 4 parameters hold:",
+     "note": "Asymptomatic, treated, no steroids for 4 weeks, stable for over 3 months.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q4": {
+     "answer": "depends",
+     "quote": "Subjects may have received 1 cytotoxic chemotherapy regimen in the metastatic disease setting prior to study entry",
+     "note": "At most 1 chemotherapy regimen for metastatic disease.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q5": {
+     "answer": "required",
+     "quote": "progression on an AI in combination with either palbociclib or ribociclib as their first hormonal treatment for metastatic disease",
+     "note": "Earlier fulvestrant or other SERD is ruled out.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q6": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern Cooperative Oncology Group (ECOG) performance score of 0 or 1",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "ruled_out",
+     "quote": "progression on an AI in combination with either palbociclib or ribociclib",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT05704829": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "HR status not mentioned; HER2+ is what matters.",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q1b": {
+     "answer": "required",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1c": {
+     "answer": "ruled_out",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "Triple-negative means HER2-negative.",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q2": {
+     "answer": "ruled_out",
+     "quote": "Any evidence for existing metastatic disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q3": {
+     "answer": "ruled_out",
+     "quote": "Any evidence for existing metastatic disease",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q4": {
+     "answer": "ruled_out",
+     "quote": "Previous or concurrent treatment with cytotoxic agents for any reason (except non-oncological reasons)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q5": {
+     "answer": "ruled_out",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "'Untreated' rules out any earlier treatment of this cancer.",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q6": {
+     "answer": "ruled_out",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern Cooperative Oncology Group performance status (ECOG PS) 0-1",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "required",
+     "quote": "Female patients with invasive, untreated HER2+ breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    }
+   }
+  },
+  "NCT07173751": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Have confirmed locally recurrent inoperable or metastatic TNBC",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "depends",
+     "quote": "estrogen receptor (ER)-low, human epidermal growth factor receptor 2 (HER2)-negative breast cancer",
+     "note": "Only ER-low (1-10%); higher ER is not included.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q1b": {
+     "answer": "ruled_out",
+     "quote": "(HER2)-negative breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q1c": {
+     "answer": "required",
+     "quote": "Have confirmed locally recurrent inoperable or metastatic TNBC",
+     "note": "ER-low HER2-negative cancer is also included.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q2": {
+     "answer": "allowed",
+     "quote": "locally recurrent inoperable or metastatic TNBC",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q3": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q4": {
+     "answer": "depends",
+     "quote": "Have received prior systemic anticancer therapy for advanced disease.",
+     "note": "No earlier treatment for advanced disease; earlier treatment of early cancer is not ruled out.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q5": {
+     "answer": "depends",
+     "quote": "Have received prior systemic anticancer therapy for advanced disease.",
+     "note": "Same rule as q4.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q6": {
+     "answer": "depends",
+     "quote": "Have received prior systemic anticancer therapy for advanced disease.",
+     "note": "Same rule as q4.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern cooperative oncology group (ECOG) performance status of 0 or 1.",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "allowed",
+     "quote": "Have received prior systemic anticancer therapy for advanced disease.",
+     "note": "First treatment for advanced disease; newly diagnosed metastatic and earlier-treated early cancer both fit.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    }
+   }
+  },
+  "NCT06324357": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "allowed",
+     "quote": "metastatic breast cancer (mBC) or metastatic gastric adenocarcinoma",
+     "note": "Several HER2+ cancers, breast among them.",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1a": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q1b": {
+     "answer": "required",
+     "quote": "Human epidermal growth factor receptor 2 overexpressing and/or amplified (HER2+), metastatic breast cancer (mBC)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1c": {
+     "answer": "ruled_out",
+     "quote": "Human epidermal growth factor receptor 2 overexpressing and/or amplified (HER2+), metastatic breast cancer (mBC)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q2": {
+     "answer": "required",
+     "quote": "(HER2+), metastatic breast cancer (mBC)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q3": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "'Further exclusion criteria apply' - not listed here.",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q4": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q5": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q6": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern Cooperative Oncology Group (ECOG) score of 0 or 1",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "depends",
+     "quote": "History of prior treatment lines in palliative setting",
+     "note": "Most cohorts need earlier treatment with progression; not every cohort is listed.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    }
+   }
+  },
+  "NCT05573893": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "with pathologically documented breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "allowed",
+     "quote": "if the tumor is HR+, HER2-low or HER2-ultralow",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1b": {
+     "answer": "allowed",
+     "quote": "has confirmed HER2+, HER2-low or HER2-ultralow tumor status by local pathology",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1c": {
+     "answer": "depends",
+     "quote": "has confirmed HER2+, HER2-low or HER2-ultralow tumor status by local pathology",
+     "note": "Only if the triple-negative cancer is HER2-low or HER2-ultralow.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q2": {
+     "answer": "allowed",
+     "quote": "is unresectable or metastatic",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q3": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q4": {
+     "answer": "depends",
+     "quote": "was previously treated with prior chemotherapy in the metastatic setting",
+     "note": "Required only for the HER2-low route.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q5": {
+     "answer": "depends",
+     "quote": "was previously treated with at least one endocrine therapy in the metastatic setting",
+     "note": "Required only for the HR+ route.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q6": {
+     "answer": "depends",
+     "quote": "was previously treated with one or more anti-HER2 directed therapy if the tumor is HER2+",
+     "note": "Required only for HER2+ cancer.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q7": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q8": {
+     "answer": "ruled_out",
+     "quote": "Has documented radiologic progression (during or after most recent treatment)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT07563595": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "Locally advanced and/or metastatic ER+ HER2- breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "required",
+     "quote": "Histologically proven ER positivity",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1b": {
+     "answer": "ruled_out",
+     "quote": "Histologically proven HER2 negativity",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q1c": {
+     "answer": "ruled_out",
+     "quote": "Histologically proven ER positivity",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    },
+    "q2": {
+     "answer": "allowed",
+     "quote": "Locally advanced and/or metastatic ER+ HER2- breast cancer",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q3": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q4": {
+     "answer": "depends",
+     "quote": "Prior chemotherapy in the advanced/metastatic setting",
+     "note": "Chemotherapy for advanced disease rules out; earlier chemotherapy for early cancer is not ruled out.",
+     "by": "claude-draft",
+     "draft_answer": "depends"
+    },
+    "q5": {
+     "answer": "required",
+     "quote": "Disease progression following first line ET + CDKi",
+     "note": "No more than one earlier hormone therapy line for advanced disease.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q6": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q7": {
+     "answer": "required",
+     "quote": "Eastern Cooperative Oncology Group Performance Status (ECOG) < 2",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q8": {
+     "answer": "ruled_out",
+     "quote": "Disease progression following first line ET + CDKi",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "ruled_out"
+    }
+   }
+  },
+  "NCT07960693": {
+   "reviewed": false,
+   "notes": "",
+   "labels": {
+    "q0": {
+     "answer": "required",
+     "quote": "evidence of invasice breast cancer (any type)",
+     "note": "Men only; 'invasice' is a typo in the registry.",
+     "by": "claude-draft",
+     "draft_answer": "required"
+    },
+    "q1a": {
+     "answer": "allowed",
+     "quote": "evidence of invasice breast cancer (any type)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1b": {
+     "answer": "allowed",
+     "quote": "evidence of invasice breast cancer (any type)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q1c": {
+     "answer": "allowed",
+     "quote": "evidence of invasice breast cancer (any type)",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "allowed"
+    },
+    "q2": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q3": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q4": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q5": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q6": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q7": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    },
+    "q8": {
+     "answer": "doesnt_say",
+     "quote": "",
+     "note": "",
+     "by": "claude-draft",
+     "draft_answer": "doesnt_say"
+    }
+   }
+  }
+ },
+ "about": "Golden answers for the trial questions (questions.py). First drafts by Claude (Opus 5.5) on 2026-12-03 at the user's request; a trial counts as golden only once reviewed by a human.",
+ "saved_at": "2026-12-03T20:27:58+00:00"
+}

@@ -58,4 +58,5 @@ pip install -r requirements.txt
 uvicorn main:app --port 8000 --reload   # API: open http://127.0.0.1:8000/docs
 streamlit run app_page.py               # screens, in a second terminal: http://localhost:8501
 pytest                                  # automatic checks
+streamlit run label_page.py --server.port 8502   # review the golden labels (no server needed)
 ```
