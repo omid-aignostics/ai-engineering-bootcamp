@@ -6,7 +6,13 @@ Endpoints:
     GET  /health    Is the server up? Public, spends nothing.
     GET  /options   The answers the basic questions allow: age ranges, cities, travel choices.
     POST /search    Recruiting trials the patient could reach, nearest first (trials.py).
-    (Coming next: /results, /pdf and /profiles/*. Build order in IMPLEMENTATION.md.)
+    POST /profiles          Save the basic answers; returns a 4-word code, shown once (profiles.py).
+    POST /profiles/load     The saved answers for a code. Code in the body, never in the URL.
+    POST /profiles/delete   Remove a saved search.
+    (Coming next: /results and /pdf. Build order in IMPLEMENTATION.md.)
+
+    Saving needs DATABASE_URL and CODE_HASH_KEY; without them /profiles/* answer 503 and
+    everything else still works.
 
     Every endpoint except /health, /docs and /openapi.json needs the X-API-Key header,
     which must equal API_ACCESS_KEY (same check as week 1).
@@ -18,17 +24,21 @@ What runs what (from my-work/clinical-trials, after `source .venv/bin/activate`)
     On Render the server runs with: uvicorn main:app --host 0.0.0.0 --port $PORT
 """
 
+import logging
 import os
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import httpx
+import psycopg
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+import profiles
 import trials
 
 # ---------------------------------------------------------------------------
@@ -38,10 +48,24 @@ import trials
 # Load .env from this folder, so keys are found whatever folder the shell is in.
 # On Render the keys come from the service's Environment settings instead.
 load_dotenv(Path(__file__).resolve().parent / ".env")
+log = logging.getLogger("uvicorn.error")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Create the profiles table if it is missing. Without a database the rest still works."""
+    try:
+        profiles.init_db()
+    except (profiles.NotConfigured, psycopg.Error) as error:
+        # Only the error type: the message could contain the database address.
+        log.warning("Saved searches are off: %s", type(error).__name__)
+    yield
+
 
 app = FastAPI(
     title="Breast cancer trial finder",
     description="Finds recruiting breast cancer trials near the patient. See PLAN.md.",
+    lifespan=lifespan,
 )
 
 # ---------------------------------------------------------------------------
@@ -125,6 +149,16 @@ class SearchResponse(BaseModel):
     trials: list[TrialOut]
 
 
+class CodeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(max_length=100, examples=["canal-candle-spoon-pebble"])
+
+
+class SaveResponse(BaseModel):
+    code: str  # Shown to the user once. The server keeps only its scrambled form.
+    saved: SearchRequest  # Exactly what was stored, so the screen can show it.
+
+
 @app.get("/health")
 def health() -> dict:
     """Public check that the server is running. Calls nothing outside and spends no tokens."""
@@ -166,3 +200,75 @@ def search(body: SearchRequest) -> SearchResponse:
         trials=[TrialOut(nct_id=h.nct_id, title=h.title, study_type=h.study_type, last_updated=h.last_updated,
                          url=h.url, nearest_site=SiteOut(**vars(h.nearest_site))) for h in hits],
     )
+
+
+# ---------------------------------------------------------------------------
+# 4. Saved searches (Session 4)
+# ---------------------------------------------------------------------------
+
+wrong_tries = profiles.WrongTries(per_address=10, total=200)
+PROFILE_ERRORS = {
+    404: {"description": "No saved search for this code"},
+    429: {"description": "Too many wrong codes; try again later"},
+    503: {"description": "Saving is off or the database is not reachable"},
+}
+
+
+def client_address(request: Request) -> str:
+    """The caller's internet address, for the wrong-try limit.
+
+    On Render a proxy sits in front of the app and adds the caller's address as the LAST entry of
+    X-Forwarded-For; earlier entries can be faked by the caller, so only the last one is used.
+    """
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def database_call(function, *args):
+    """Run a profiles.py call, turning a missing setup or database outage into a clear 503."""
+    try:
+        return function(*args)
+    except profiles.NotConfigured:
+        raise HTTPException(status_code=503, detail="Saving searches is switched off on this server.")
+    except psycopg.Error as error:
+        log.warning("Database error: %s", type(error).__name__)  # Never the code or the answers.
+        raise HTTPException(status_code=503, detail="The database is not reachable. Please try again later.")
+
+
+def check_not_blocked(address: str) -> None:
+    if wrong_tries.blocked(address):
+        raise HTTPException(status_code=429, detail="Too many wrong codes. Please try again in an hour.")
+
+
+@app.post("/profiles", dependencies=[Depends(require_api_key)], responses=PROFILE_ERRORS)
+def save_profile(body: SearchRequest) -> SaveResponse:
+    """Save the basic answers (and nothing else) under a new 4-word code. Only call after the user agreed."""
+    if trials.find_city(body.country, body.city) is None:
+        raise HTTPException(status_code=422, detail=f"Unknown city for {body.country}. See GET /options.")
+    code = database_call(profiles.save, body.model_dump())
+    return SaveResponse(code=code, saved=body)
+
+
+@app.post("/profiles/load", dependencies=[Depends(require_api_key)], responses=PROFILE_ERRORS)
+def load_profile(body: CodeRequest, request: Request) -> SearchRequest:
+    """The saved basic answers for a code. The screen then runs POST /search with them."""
+    address = client_address(request)
+    check_not_blocked(address)
+    answers = database_call(profiles.load, body.code)
+    if answers is None:
+        wrong_tries.record(address)
+        raise HTTPException(status_code=404, detail="No saved search found for this code. Check the four words.")
+    return SearchRequest(**answers)
+
+
+@app.post("/profiles/delete", dependencies=[Depends(require_api_key)], responses=PROFILE_ERRORS)
+def delete_profile(body: CodeRequest, request: Request) -> dict:
+    """Remove a saved search at once. Wrong codes count towards the same limit as loading."""
+    address = client_address(request)
+    check_not_blocked(address)
+    if not database_call(profiles.delete, body.code):
+        wrong_tries.record(address)
+        raise HTTPException(status_code=404, detail="No saved search found for this code. Check the four words.")
+    return {"deleted": True}

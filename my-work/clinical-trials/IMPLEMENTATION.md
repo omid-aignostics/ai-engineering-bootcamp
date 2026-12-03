@@ -14,7 +14,11 @@ Words used below:
 - **FastAPI:** the Python framework the server is written in (same as Sessions 1-3).
 - **Streamlit:** the Python tool for the screens the user sees.
 - **Render:** the hosting service that runs the server on the internet.
-- **Postgres / Neon:** Postgres is a database; Neon hosts it for free, in the EU.
+- **Postgres:** a database. Render hosts it next to the server, in Frankfurt (EU).
+  Chosen over Neon so everything is in one account. The catch: Render's free database
+  expires 30 days after it is created; then 14 days to upgrade to a paid plan, or Render
+  deletes it with all saved searches. Fine for the bootcamp; upgrade or move (same
+  `DATABASE_URL`, no code change) if the app should live longer.
 - **Cache:** a saved copy of a result, so the work is not done twice.
 - **Hash:** a one-way scrambled version of a code. The server can check a code against
   it, but cannot turn it back into the code (like a password).
@@ -29,7 +33,7 @@ Words used below:
   (questions,                            (search, grouping,      (trial data, public)
    results, PDF)                          PDF, profiles)    ──>  Claude API
                                                                   (reads trial rules)
-                                                            ──>  Postgres on Neon, EU
+                                                            ──>  Render Postgres, Frankfurt
                                                                   (profiles + trial reads)
 ```
 
@@ -39,7 +43,7 @@ Words used below:
 | FastAPI | All logic; access key on every endpoint except health and docs | Sessions 1-3 API |
 | ClinicalTrials.gov API | Recruiting trials and their sites | New |
 | Claude | Reads each trial's rules once into a fixed shape | Session 1 checked output |
-| Postgres (Neon) | Saved profiles and cached trial reads | New (Session 4) |
+| Postgres (Render) | Saved profiles and cached trial reads | New (Session 4) |
 
 Not in v1: Pinecone (no search by meaning needed) and the ADK agent (maybe later as an
 "Ask about this trial" chat).
@@ -103,13 +107,14 @@ Forget: every save and load also deletes profiles unused for 30 days
 
 **The code in detail:**
 - **Word list:** the EFF large word list, 7,776 words, saved in the repo as
-  `data/wordlist_en.txt`. 4 words give about 3.7 million billion codes.
+  `data/wordlist_en.txt`, minus 4 words with a dash (`t-shirt`, ...), so 7,772 words.
+  4 words give about 3.6 million billion codes.
   - Why not 3 words: with 1,000 saved searches and an attacker using 1,000 internet
     addresses, 3 words give about a 1 in 5 chance per year of opening someone's search.
     4 words give about 1 in 40,000.
 - **Random picks:** `secrets.choice()`, never `random.choice()`. `random` is predictable.
 - **Normalise before hashing:** lower case, and any spaces, dashes or dots between words
-  become one dash. So `River Candle spoon-meadow` matches `river-candle-spoon-meadow`.
+  become one dash. So `Canal Candle spoon-pebble` matches `canal-candle-spoon-pebble`.
 - **Hash:** HMAC-SHA256 with a secret key, `CODE_HASH_KEY`, set as an environment variable
   on Render, not stored in the database. The same code always gives the same hash, so the
   hash can be the table's key. If the database leaks without the key, the codes cannot be
@@ -147,7 +152,7 @@ Age and sex come from the registry's structured fields, not from Claude.
 
 | Table | Columns | Personal data? |
 |---|---|---|
-| `profiles` | code_hash (key), age_band, sex, countries, city, travel_km, created_at, last_used_at | Yes, pseudonymous; deleted after 30 days unused |
+| `profiles` | code_hash (key), age_band, sex, country, city, travel (the answer, e.g. `up_to_50_km`), created_at, last_used_at | Yes, pseudonymous; deleted after 30 days unused |
 | `trial_reads` | nct_id, last_update, answers (JSON), summary, read_at | No |
 
 ## 6. Data source: ClinicalTrials.gov API v2
@@ -304,7 +309,7 @@ my-work/clinical-trials/
 1. Set up the folder, copying FastAPI, access-key and config parts from week 1.
 2. Save the test set (about 30 trials, Germany).
 3. `trials.py` and `POST /search` (basic answers only, no grouping yet).
-4. `profiles.py`, Neon, save/load/delete, Streamlit pages, deploy, README, CLAUDE.md.
+4. `profiles.py`, Render Postgres, save/load/delete, Streamlit pages, deploy, README, CLAUDE.md.
    **Session 4 is done here.**
 5. Golden set: label 10 trials by hand (section 8), then write `evals/run_eval.py`.
    It must run before `reader.py` exists: with no reader, every answer scores as wrong.
@@ -320,8 +325,8 @@ Fallback: if the search is not working by mid-week, add memory to the help desk 
 ## Sources
 
 - ClinicalTrials.gov API docs: https://clinicaltrials.gov/data-api/api
-- Neon free plan: https://neon.com/faqs/free-plan-limits-and-quotas
+- Render free tier (Postgres expires after 30 days): https://render.com/docs/free
+- Neon free plan (the alternative if the app should outlive the bootcamp): https://neon.com/faqs/free-plan-limits-and-quotas
 - Supabase pausing (why not Supabase): https://supabase.com/docs/guides/platform/free-project-pausing
-- Render free tier (why not Render Postgres): https://render.com/docs/free
 - CTIS scraper (no official bulk export): https://apify.com/compute-edge/eu-ctis-clinical-trials-scraper
 - MDCG 2019-11 (medical device software): https://ec.europa.eu/docsroom/documents/37581/attachments/1/translations/en/renditions/native

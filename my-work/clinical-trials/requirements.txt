@@ -3,4 +3,5 @@ httpx
 anthropic
 python-dotenv
 streamlit
+psycopg[binary]
 pytest

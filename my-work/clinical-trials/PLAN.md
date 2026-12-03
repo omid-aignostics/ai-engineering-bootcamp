@@ -127,13 +127,13 @@ add the patient's name there.
 
 **Step 5 - Save for later (optional).** The app shows exactly what it would save: only
 the basic answers from step 1. If the user agrees, the app shows a code of 4 random
-words, such as `river-candle-spoon-meadow`, only once. Words are easier to remember and
+words, such as `canal-candle-spoon-pebble`, only once. Words are easier to remember and
 write down than letters and digits. The screen suggests writing the code down or taking
 a screenshot. There is no account and no email, so a lost code cannot be recovered.
 
 The computer picks the words at random from a fixed list of 7,776 easy English words (the
 EFF password word list). People never choose their own code, because chosen codes are
-easy to guess. 4 words give about 3.7 million billion possible codes; 3 words would be
+easy to guess. 4 words give about 3.6 million billion possible codes; 3 words would be
 too few (see R11). If the app is later translated into German, it gets a German list.
 
 **Coming back.** The user taps "I have a code" and types it in. Typing is forgiving:
@@ -188,7 +188,7 @@ each point:
 | Deliverable | How |
 |---|---|
 | Extend the capstone | Builds on the app from Sessions 1-3 (web API, Claude with checked answers, access key, hosting, Streamlit screens) |
-| Durable memory store | Saved searches live in a database (Postgres, hosted by Neon in the EU), not in the server's memory |
+| Durable memory store | Saved searches live in a database (Render Postgres, Frankfurt), not in the server's memory |
 | Cross-session recall | Save a search in visit A, restart the server, enter the code in visit B: the search comes back without retyping |
 | Critical rules in a file the AI always reads | The rules go into Claude's instructions inside the app, and into CLAUDE.md, a file the coding assistant reads at the start of every session |
 | Public HTTPS URL | Hosted on Render |
