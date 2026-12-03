@@ -1,0 +1,3587 @@
+{
+ "kind": "reading",
+ "run_at": "2026-12-03T203441Z",
+ "meta": {
+  "reader": "not built yet"
+ },
+ "golden_saved_at": "2026-12-03T20:27:58+00:00",
+ "reviewed_trials": [],
+ "golden": {
+  "trials": 0,
+  "repeats": 3,
+  "per_question": {},
+  "totals": {},
+  "filter": {
+   "non_breast_shown": [],
+   "real_breast_dropped": []
+  },
+  "quotes": {},
+  "unstable": [],
+  "mistakes": []
+ },
+ "drafts_only": {
+  "trials": 30,
+  "repeats": 3,
+  "per_question": {
+   "q0": {
+    "missing": 90
+   },
+   "q1a": {
+    "missing": 30
+   },
+   "q1b": {
+    "missing": 30
+   },
+   "q1c": {
+    "missing": 30
+   },
+   "q2": {
+    "missing": 30
+   },
+   "q3": {
+    "missing": 30
+   },
+   "q4": {
+    "missing": 30
+   },
+   "q5": {
+    "missing": 30
+   },
+   "q6": {
+    "missing": 30
+   },
+   "q7": {
+    "missing": 30
+   },
+   "q8": {
+    "missing": 30
+   }
+  },
+  "totals": {
+   "missing": 390
+  },
+  "filter": {
+   "non_breast_shown": [],
+   "real_breast_dropped": []
+  },
+  "quotes": {},
+  "unstable": [],
+  "mistakes": [
+   {
+    "repeat": 1,
+    "nct_id": "NCT06952803",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07281833",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05362760",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07405801",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06380751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05878314",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06435429",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06708910",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06631092",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04895709",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05914961",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06486883",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06266026",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06483477",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT03424005",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06274515",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05142787",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06416293",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04902937",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05462457",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT04585750",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07806266",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07311083",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05696626",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05704829",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07173751",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT06324357",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT05573893",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07563595",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 1,
+    "nct_id": "NCT07960693",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06952803",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07281833",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05362760",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07405801",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06380751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05878314",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06435429",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06708910",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06631092",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04895709",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05914961",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06486883",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06266026",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06483477",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT03424005",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06274515",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05142787",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06416293",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04902937",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05462457",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT04585750",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07806266",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07311083",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05696626",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05704829",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07173751",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT06324357",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT05573893",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07563595",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 2,
+    "nct_id": "NCT07960693",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06952803",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07281833",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05362760",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07405801",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06380751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05878314",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06435429",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06708910",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06631092",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04895709",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05914961",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06486883",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06266026",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06483477",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT03424005",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06274515",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05142787",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06416293",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04902937",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05462457",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT04585750",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07806266",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07311083",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05696626",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05704829",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07173751",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT06324357",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT05573893",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "depends",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07563595",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "ruled_out",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q0",
+    "kind": "missing",
+    "golden": "required",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q1a",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q1b",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q1c",
+    "kind": "missing",
+    "golden": "allowed",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q2",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q3",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q4",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q5",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q6",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q7",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   },
+   {
+    "repeat": 3,
+    "nct_id": "NCT07960693",
+    "question": "q8",
+    "kind": "missing",
+    "golden": "doesnt_say",
+    "reading": null,
+    "reading_quote": ""
+   }
+  ]
+ },
+ "readings": [
+  {},
+  {},
+  {}
+ ]
+}

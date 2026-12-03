@@ -281,7 +281,18 @@ Also measured on every run: quotes found word for word (100%), recruiting status
 4. Later: grow to about 30 trials, adding more of the kinds Claude gets wrong. Add 20-30
    made-up patients with the expected group per trial, for level 2.
 
-**Running an eval** (`python evals/run_eval.py reading`):
+**Kinds of mistakes** (`evals/scoring.py`). For each answer the app does something for a
+patient with the condition and one without it (fits / maybe / no). A wrong answer is:
+- **too permissive**: the golden answer says "no", the reading says "fits". False hope; the
+  number that must not go up. For question 0: a non-breast trial shown.
+- **too strict**: the golden answer says "fits" or "maybe", the reading says "no". A trial is
+  hidden. For question 0: a real breast cancer trial dropped.
+- **other**: a smaller difference, for example "depends" vs. "doesn't say".
+- **missing**: no answer.
+
+**Running an eval** (`python evals/run_eval.py reading`; `--from-file` scores a saved run
+again without calling Claude; `python evals/run_eval.py drafts` shows how many of Claude's
+draft labels the human changed):
 - Code grades everything it can: answers like yes / no / "doesn't say" are compared
   exactly; quotes are checked word for word against the trial text.
 - An AI judge is used only where code cannot decide (is the summary plain language?), and
@@ -340,6 +351,8 @@ my-work/clinical-trials/
    **Session 4 is done here.**
 5. Golden set: label 10 trials (section 8), then write `evals/run_eval.py`.
    Done 2026-12-03 as Claude drafts; human review on `label_page.py` still to do.
+   `evals/run_eval.py` and `evals/scoring.py` done 2026-12-03; baseline run (no reader:
+   every answer "missing") saved in `evals/runs/`.
    It must run before `reader.py` exists: with no reader, every answer scores as wrong.
 6. `reader.py`, built against the eval: first prompt, run the eval, read the mistakes,
    improve, run again. Each run saved in `evals/runs/`.

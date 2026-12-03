@@ -12,7 +12,8 @@ Status: build steps 1-4 of 9 done (Session 4 milestone):
 - live on Render (web service + Render Postgres, Frankfurt). Memory check passed
   2026-12-03: a search saved on one server was loaded on a newly created one.
 
-Next: step 5, the golden set for the evals (IMPLEMENTATION.md, section 8).
+Step 5 (golden set and eval script) done on 2026-12-03, with Claude's draft labels waiting
+for human review on `label_page.py`. Next: step 6, `reader.py` (Claude reads each trial).
 
 ## Deploy on Render
 
@@ -59,4 +60,6 @@ uvicorn main:app --port 8000 --reload   # API: open http://127.0.0.1:8000/docs
 streamlit run app_page.py               # screens, in a second terminal: http://localhost:8501
 pytest                                  # automatic checks
 streamlit run label_page.py --server.port 8502   # review the golden labels (no server needed)
+python evals/run_eval.py reading        # eval: Claude's readings vs. the golden set (step 6 on)
+python evals/run_eval.py drafts         # how many of Claude's draft labels you changed
 ```
