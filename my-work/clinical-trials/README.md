@@ -4,12 +4,32 @@ Helps relatives find open breast cancer trials the patient may be able to join.
 What it does and why: [PLAN.md](PLAN.md). How it is built: [IMPLEMENTATION.md](IMPLEMENTATION.md).
 Other tools in this space: [COMPETITORS.md](COMPETITORS.md).
 
-Status: build steps 1-3 of 9 done, step 4 in progress:
+Status: build steps 1-4 of 9 done (Session 4 milestone):
 - server skeleton with access key and `/health`;
 - fixed test set of 30 trials in `data/trials_snapshot.json`;
 - `POST /search`: recruiting trials within the chosen travel distance, nearest first;
-- saved searches with 4-word codes (`/profiles`), and the screens (`app_page.py`).
-  Not yet live on Render.
+- saved searches with 4-word codes (`/profiles`), and the screens (`app_page.py`);
+- live on Render (web service + Render Postgres, Frankfurt). Memory check passed
+  2026-12-03: a search saved on one server was loaded on a newly created one.
+
+Next: step 5, the golden set for the evals (IMPLEMENTATION.md, section 8).
+
+## Deploy on Render
+
+| Setting | Value |
+|---|---|
+| Branch / Root Directory | `clinical-trials` / `my-work/clinical-trials` |
+| Region | Frankfurt, same as the database |
+| Build / Start | `pip install -r requirements.txt` / `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+| Environment | `API_ACCESS_KEY`, `CODE_HASH_KEY` (same as local `.env`), `DATABASE_URL` (Internal URL) |
+
+The free Render Postgres expires 30 days after creation (created 2026-12-03, so on
+2027-01-02). Upgrade it or move to another Postgres before then; only `DATABASE_URL`
+changes, and `CODE_HASH_KEY` must stay the same or saved codes stop working.
+
+Screens on your Mac against the live server:
+`TRIALS_API_URL=https://<your-service>.onrender.com streamlit run app_page.py`
 
 ## Try a search
 
