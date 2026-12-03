@@ -21,6 +21,7 @@ import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import quote_plus
 
 import httpx
 
@@ -56,6 +57,24 @@ class Site:
     city: str
     country: str
     distance_km: float
+    zip: str = ""  # Postcode; missing for about 1 in 5 German sites.
+    maps_url: str = ""  # Google Maps search for the hospital (or only its area, see maps_link).
+
+
+def has_real_name(facility: str) -> bool:
+    """Many sponsors hide the hospital behind "Research Site"."""
+    return facility.strip().lower() not in {"", "research site", "unnamed site", "investigational site"}
+
+
+def maps_link(facility: str, zip_code: str, city: str, country: str) -> str:
+    """A Google Maps search link. Only the hospital's public address goes in it, never patient data.
+
+    With a real hospital name the search finds the hospital; for "Research Site" it can only show
+    the postcode area, and the screen says so.
+    """
+    place = " ".join(p for p in [zip_code, city] if p)
+    parts = [facility, place, country] if has_real_name(facility) else [place, country]
+    return "https://www.google.com/maps/search/?api=1&query=" + quote_plus(", ".join(p for p in parts if p))
 
 
 @dataclass
@@ -127,7 +146,9 @@ def nearest_site(study: dict, origin: tuple[float, float], country: str | None =
             continue
         d = distance_km(origin, point)
         if best is None or d < best.distance_km:
-            best = Site(site.get("facility", "Unnamed site"), site.get("city", ""), site.get("country", ""), round(d))
+            facility, city, country = site.get("facility", "Unnamed site"), site.get("city", ""), site.get("country", "")
+            zip_code = site.get("zip") or ""
+            best = Site(facility, city, country, round(d), zip_code, maps_link(facility, zip_code, city, country))
     return best
 
 

@@ -92,10 +92,20 @@ def month_year(iso_date: str) -> str:
         return iso_date or "unknown"
 
 
+HIDDEN_NAMES = {"", "research site", "unnamed site", "investigational site"}
+
+
+def named(site: dict) -> bool:
+    """Many sponsors hide the hospital behind "Research Site"."""
+    return site["facility"].strip().lower() not in HIDDEN_NAMES
+
+
 def where(site: dict) -> str:
-    place = "a study site" if site["facility"].strip().lower() in {"research site", "unnamed site", ""} else site["facility"]
-    distance = f"in {site['city']}" if site["distance_km"] < 5 else f"in {site['city']}, about {site['distance_km']:.0f} km away"
-    return f"{place}, {distance}"
+    """For example: "Klinikum rechts der Isar, 81675 München, about 3 km away"."""
+    place = site["facility"] if named(site) else "A study site (the registry does not name the hospital)"
+    town = " ".join(p for p in [site.get("zip", ""), site["city"]] if p)
+    distance = "" if site["distance_km"] < 5 else f", about {site['distance_km']:.0f} km away"
+    return f"{place}, {town}{distance}"
 
 
 def travel_phrase(travel: str, city: str) -> str:
@@ -199,7 +209,13 @@ else:
             st.write(f":material/location_on: {where(trial['nearest_site'])}")
             st.caption(f"{label} · Looking for patients · Updated {month_year(trial['last_updated'])} · "
                        "Ask the study team how often the patient must come and whether travel costs are paid.")
-            st.link_button("Official trial page", trial["url"], icon=":material/open_in_new:")
+            site = trial["nearest_site"]
+            page_col, map_col = st.columns(2)
+            page_col.link_button("Official trial page", trial["url"], icon=":material/open_in_new:", width="stretch")
+            if site.get("maps_url"):  # Older servers do not send it yet.
+                map_col.link_button("Map" if named(site) else "Map of the area", site["maps_url"], icon=":material/map:",
+                                    width="stretch", help="Opens Google Maps. Only the hospital's address is sent."
+                                    if named(site) else "The hospital is not named, so the map shows its postcode area.")
 
     if len(trials) > state.shown and st.button(f"Show more ({len(trials) - state.shown} left)"):
         state.shown += PAGE_SIZE

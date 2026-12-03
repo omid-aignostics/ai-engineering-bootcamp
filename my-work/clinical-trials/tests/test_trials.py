@@ -137,3 +137,25 @@ def test_options_lists_cities_and_travel_choices() -> None:
     data = client.get("/options", headers=KEY).json()
     assert "Munich" in data["cities"]["Germany"]
     assert [t["value"] for t in data["travel"]][:2] == ["up_to_50_km", "up_to_150_km"]
+
+
+# --- postcode and map link --------------------------------------------------------------
+
+
+def test_map_link_searches_for_the_named_hospital() -> None:
+    url = trials.maps_link("Klinikum rechts der Isar", "81675", "München", "Germany")
+    assert url.startswith("https://www.google.com/maps/search/?api=1&query=")
+    assert "Klinikum+rechts+der+Isar%2C+81675+M%C3%BCnchen%2C+Germany" in url
+
+
+def test_map_link_for_a_hidden_hospital_shows_only_the_area() -> None:
+    url = trials.maps_link("Research Site", "10117", "Berlin", "Germany")
+    assert url.endswith("query=10117+Berlin%2C+Germany")
+    assert "Research" not in url
+
+
+def test_search_returns_postcode_and_map_link() -> None:
+    response = client.post("/search", json=BODY, headers=KEY)
+    sites = [t["nearest_site"] for t in response.json()["trials"]]
+    assert all(s["maps_url"].startswith("https://www.google.com/maps/") for s in sites)
+    assert any(s["zip"] for s in sites)

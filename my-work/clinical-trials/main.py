@@ -132,6 +132,8 @@ class SiteOut(BaseModel):
     city: str
     country: str
     distance_km: float
+    zip: str  # Postcode, "" when the registry has none.
+    maps_url: str  # Google Maps search for the hospital, or only its postcode area for "Research Site".
 
 
 class TrialOut(BaseModel):
