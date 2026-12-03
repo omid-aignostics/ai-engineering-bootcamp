@@ -107,8 +107,10 @@ Forget: every save and load also deletes profiles unused for 30 days
 
 **The code in detail:**
 - **Word list:** the EFF large word list, 7,776 words, saved in the repo as
-  `data/wordlist_en.txt`, minus 4 words with a dash (`t-shirt`, ...), so 7,772 words.
-  4 words give about 3.6 million billion codes.
+  `data/wordlist_en.txt`, minus 4 words with a dash (`t-shirt`, ...) and minus 495 words
+  in `data/wordlist_blocked.txt` that would hurt or alarm a family facing breast cancer
+  (death, illness and treatment, violence, despair, crude words; reviewed 2026-12-03).
+  7,277 words remain; 4 words give about 2.8 million billion codes.
   - Why not 3 words: with 1,000 saved searches and an attacker using 1,000 internet
     addresses, 3 words give about a 1 in 5 chance per year of opening someone's search.
     4 words give about 1 in 40,000.

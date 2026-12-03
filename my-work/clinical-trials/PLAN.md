@@ -131,9 +131,10 @@ words, such as `canal-candle-spoon-pebble`, only once. Words are easier to remem
 write down than letters and digits. The screen suggests writing the code down or taking
 a screenshot. There is no account and no email, so a lost code cannot be recovered.
 
-The computer picks the words at random from a fixed list of 7,776 easy English words (the
-EFF password word list). People never choose their own code, because chosen codes are
-easy to guess. 4 words give about 3.6 million billion possible codes; 3 words would be
+The computer picks the words at random from a fixed list of 7,277 easy English words (the
+EFF password word list, minus words that would hurt or alarm a family facing cancer, such
+as "casket" or "chemo"). People never choose their own code, because chosen codes are
+easy to guess. 4 words give about 2.8 million billion possible codes; 3 words would be
 too few (see R11). If the app is later translated into German, it gets a German list.
 
 **Coming back.** The user taps "I have a code" and types it in. Typing is forgiving:

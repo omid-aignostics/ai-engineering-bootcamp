@@ -32,8 +32,20 @@ def _keys(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_word_list_is_complete() -> None:
-    assert len(profiles.WORDS) == len(profiles.WORD_SET) == 7772
+    assert len(profiles.ALL_WORDS) == 7772
+    assert len(profiles.WORDS) == len(profiles.WORD_SET) == 7772 - len(profiles.BLOCKED) > 7000
     assert all(w.isalpha() and w.islower() for w in profiles.WORDS)
+
+
+def test_blocked_words_never_appear_in_codes() -> None:
+    assert {"casket", "chemo", "grief", "deception", "mammogram"} <= profiles.BLOCKED
+    assert not profiles.BLOCKED & profiles.WORD_SET
+    words_seen = {w for _ in range(2000) for w in profiles.new_code().split("-")}
+    assert not words_seen & profiles.BLOCKED
+
+
+def test_codes_with_a_word_blocked_later_still_load() -> None:
+    assert profiles.normalise("casket-candle-spoon-pebble") == "casket-candle-spoon-pebble"
 
 
 def test_new_code_is_four_words_from_the_list() -> None:

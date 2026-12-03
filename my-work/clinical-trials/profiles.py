@@ -27,9 +27,20 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
-WORDLIST_FILE = Path(__file__).resolve().parent / "data" / "wordlist_en.txt"
-WORDS = [line.strip() for line in WORDLIST_FILE.read_text(encoding="utf-8").splitlines()
-         if line.strip() and not line.startswith("#")]
+DATA = Path(__file__).resolve().parent / "data"
+
+
+def read_words(name: str) -> list[str]:
+    """One word per line; lines starting with # are comments."""
+    lines = (DATA / name).read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+
+
+# The EFF list minus words that would hurt or alarm a family facing breast cancer
+# (casket, chemo, grief, ...): data/wordlist_blocked.txt, reviewed by a human.
+BLOCKED = set(read_words("wordlist_blocked.txt"))
+ALL_WORDS = set(read_words("wordlist_en.txt"))
+WORDS = [w for w in read_words("wordlist_en.txt") if w not in BLOCKED]  # New codes use only these.
 WORD_SET = set(WORDS)
 CODE_WORDS = 4
 FORGET_AFTER_DAYS = 30
@@ -66,7 +77,8 @@ def new_code() -> str:
 def normalise(code: str) -> str | None:
     """Forgiving typing: any case, spaces, dashes or dots between words. None if not a valid code."""
     words = [w for w in re.split(r"[^a-z]+", code.lower()) if w]
-    if len(words) != CODE_WORDS or not all(w in WORD_SET for w in words):
+    # ALL_WORDS, not WORD_SET: a code saved before a word was blocked must still load.
+    if len(words) != CODE_WORDS or not all(w in ALL_WORDS for w in words):
         return None
     return "-".join(words)
 
