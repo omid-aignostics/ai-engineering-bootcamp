@@ -55,14 +55,17 @@ So the app always asks about "the patient", never about "you".
 
 What the user sees, step by step.
 
-**Start screen.** The headline says: "Find open breast cancer trials the patient may be
-able to join." There are two buttons: "Start" for a new search, and "I have a code" to
-continue an earlier one.
+**One page.** The headline says: "Find open breast cancer trials the patient may be
+able to join." Below it, all four basic questions sit together in one box, and the
+trials appear underneath as soon as all four are answered. Changing any answer updates
+the trials at once, so everything can be changed in one place. (Changed 2026-12-03 from
+one question per screen: testing showed the answers were hard to change that way.)
+"Continue a saved search" is a small section at the top of the same page.
 
-**Step 1 - Basic questions.** One question per screen; the user taps an answer.
+**Step 1 - Basic questions** (all in one box):
 - How old is the patient? (in age ranges, such as 50-59)
 - What is the patient's sex? (men can also get breast cancer)
-- Where does the patient live? (country, then the nearest larger city from a list)
+- Where does the patient live? (the nearest larger city from a list; Germany only in v1)
 - How far could the patient travel to the trial hospital, again and again?
   The screen explains: "Many trials need regular visits, often every few weeks, for
   months. Pick a distance the patient could manage that often." Answers are travel
@@ -78,8 +81,9 @@ continue an earlier one.
   the patient must come, and whether travel costs are paid."
 
 The app then searches for trials that are open and looking for patients ("recruiting")
-at a hospital within that distance, and says, for example: "We found 23 open trials
-within reach."
+at a hospital within that distance, and says, for example: "27 open trials within about
+50 km of Munich." The nearest 10 come first, with "Show more" below, and a filter for
+treatment studies or observational studies.
 
 **Step 2 - Follow-up questions.** The app now looks at the entry rules of those trials
 and asks only the questions that make a difference, at most about 6. Every question has
@@ -137,7 +141,7 @@ as "casket" or "chemo"). People never choose their own code, because chosen code
 easy to guess. 4 words give about 2.8 million billion possible codes; 3 words would be
 too few (see R11). If the app is later translated into German, it gets a German list.
 
-**Coming back.** The user taps "I have a code" and types it in. Typing is forgiving:
+**Coming back.** The user opens "Continue a saved search" and types the code. Typing is forgiving:
 capital letters, spaces instead of dashes, and extra spaces all work. The basic answers are
 filled in automatically, and the app shows today's open trials. The follow-up questions
 are asked again, because those answers were never saved. A "Delete my saved search"
@@ -159,7 +163,7 @@ button removes everything at once.
 | # | Requirement |
 |---|---|
 | R1 | Find breast cancer trials that are recruiting at a hospital within the chosen travel distance |
-| R2 | Ask the basic questions one per screen, with answers the user taps |
+| R2 | Ask the four basic questions together on one page; changing an answer updates the trials at once |
 | R3 | Ask only follow-up questions that change the result (at most about 6), always with "I'm not sure" |
 | R4 | Show results in the three groups, with 1-2 reasons per trial; every reason shows the exact sentence from the trial |
 | R5 | Show for each trial: a one-sentence summary, nearest hospital and distance, recruiting status, last-updated date, link to the official page |

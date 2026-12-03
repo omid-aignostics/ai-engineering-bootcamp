@@ -1,4 +1,7 @@
-"""The screens the user sees (Streamlit). All logic lives in the API server (main.py).
+"""The page the user sees (Streamlit). All logic lives in the API server (main.py).
+
+One page: the four basic questions at the top, the trials below. Changing any answer updates
+the trials at once, so everything can be changed in one place.
 
 Run, from my-work/clinical-trials after `source .venv/bin/activate`, with the server running:
     streamlit run app_page.py           -> http://localhost:8501
@@ -9,6 +12,7 @@ Writing rules for every text here (PLAN.md): short sentences, everyday words, "t
 """
 
 import os
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -17,15 +21,17 @@ from dotenv import load_dotenv
 
 # API_ACCESS_KEY must be the same value as on the server this page talks to.
 load_dotenv(Path(__file__).resolve().parent / ".env")
-API_URL = os.environ.get("TRIALS_API_URL", "http://127.0.0.1:8000").rstrip("/")
+API_URL = os.environ.get("TRIALS_API_URL", "https://cancer-trial-finder.onrender.com").rstrip("/")
 HEADERS = {"X-API-Key": os.environ.get("API_ACCESS_KEY", "")}
 TIMEOUT = 90  # The free Render server can take about a minute to wake up.
+PAGE_SIZE = 10
+QUESTIONS = ("age_band", "sex", "city", "travel")  # Also the widget keys in session_state.
 
 st.set_page_config(page_title="Breast cancer trial finder", page_icon=":material/search:", layout="centered")
 state = st.session_state
-state.setdefault("screen", "start")
-state.setdefault("answers", {})
-state.setdefault("loaded_code", None)  # Set when the search came from a saved code.
+state.setdefault("shown", PAGE_SIZE)
+state.setdefault("loaded_code", None)  # Set when the answers came from a saved code.
+state.setdefault("saved_answers", None)  # The answers stored under loaded_code.
 
 
 # ---------------------------------------------------------------------------
@@ -55,224 +61,185 @@ def options() -> dict:
     return call("GET", "/options")
 
 
-def go(screen: str) -> None:
-    state.screen = screen
-    st.rerun()
+@st.cache_data(ttl=600, show_spinner=False)
+def search(age_band: str, sex: str, city: str, travel: str) -> dict:
+    """Cached, so moving between answers and back does not ask the server again."""
+    return call("POST", "/search", {"age_band": age_band, "sex": sex, "country": "Germany",
+                                    "city": city, "travel": travel})
 
 
-def answer_and_go(key: str, value: str, next_screen: str) -> None:
-    state.answers[key] = value
-    go(next_screen)
+def answers() -> dict | None:
+    """The four answers, or None while one is still missing."""
+    values = {q: state.get(q) for q in QUESTIONS}
+    return None if None in values.values() else values
 
 
-def choice_buttons(values: list[str], labels: dict[str, str], key: str, next_screen: str) -> None:
-    """One big button per answer; tapping it answers and moves on."""
-    for value in values:
-        chosen = state.answers.get(key) == value
-        if st.button(labels.get(value, value), key=f"{key}-{value}", width="stretch",
-                     type="primary" if chosen else "secondary"):
-            answer_and_go(key, value, next_screen)
-
-
-def back_button(screen: str) -> None:
-    if st.button("Back", key=f"back-{state.screen}", icon=":material/arrow_back:"):
-        go(screen)
+def fill_answers(saved: dict) -> None:
+    """Put loaded answers into the question widgets (only allowed before they are drawn)."""
+    for q in QUESTIONS:
+        state[q] = saved[q]
 
 
 # ---------------------------------------------------------------------------
-# Screens
+# Small text helpers
 # ---------------------------------------------------------------------------
 
 
-def start_screen() -> None:
-    st.title("Find open breast cancer trials the patient may be able to join.")
-    st.write("A few simple questions. No name, no account.")
-    left, right = st.columns(2)
-    if left.button("Start", type="primary", width="stretch"):
-        state.answers, state.loaded_code = {}, None
-        go("age")
-    if right.button("I have a code", width="stretch"):
-        go("enter_code")
-
-
-def age_screen(opts: dict) -> None:
-    st.caption("Question 1 of 4")
-    st.subheader("How old is the patient?")
-    choice_buttons(opts["age_bands"], {}, "age_band", "sex")
-    back_button("start")
-
-
-def sex_screen() -> None:
-    st.caption("Question 2 of 4")
-    st.subheader("What is the patient's sex?")
-    st.write("Men can also get breast cancer.")
-    choice_buttons(["female", "male"], {"female": "Female", "male": "Male"}, "sex", "city")
-    back_button("age")
-
-
-def city_screen(opts: dict) -> None:
-    st.caption("Question 3 of 4")
-    st.subheader("Where does the patient live?")
-    state.answers["country"] = "Germany"
-    st.write("Country: Germany. More countries will follow.")
-    cities = opts["cities"]["Germany"]
-    current = state.answers.get("city")
-    city = st.selectbox("The nearest larger city", cities, index=cities.index(current) if current in cities else None,
-                        placeholder="Choose a city")
-    if st.button("Next", type="primary", disabled=city is None):
-        answer_and_go("city", city, "travel")
-    back_button("sex")
-
-
-def travel_screen(opts: dict) -> None:
-    st.caption("Question 4 of 4")
-    st.subheader("How far could the patient travel to the trial hospital, again and again?")
-    st.write("Many trials need regular visits, often every few weeks, for months. "
-             "Pick a distance the patient could manage that often.")
-    labels = {t["value"]: t["label"] for t in opts["travel"]}
-    choice_buttons(list(labels), labels, "travel", "results")
-    back_button("city")
-
-
-def distance_text(site: dict) -> str:
-    if site["distance_km"] < 5:
-        return f"in {site['city']}"
-    return f"{site['city']}, about {site['distance_km']:.0f} km away"
-
-
-def results_screen() -> None:
+def month_year(iso_date: str) -> str:
     try:
-        with st.spinner("Looking for open trials..."):
-            found = call("POST", "/search", state.answers)
-    except ApiProblem as problem:
-        st.error(str(problem))
-        back_button("travel")
-        return
-
-    if "flash" in state:
-        st.success(state.pop("flash"))
-    total, shown = found["total_found"], found["trials"]
-    if total == 0:
-        st.subheader("We found no open trials within reach.")
-        st.write("The patient's doctor may know other options. A wider travel distance may also help.")
-    else:
-        st.subheader(f"We found {total} open trials within reach.")
-        if total > len(shown):
-            st.write(f"Showing the nearest {len(shown)}.")
-    st.info("These trials are not yet checked against the patient's medical details. "
-            "That step comes later. Only the study team can say if the patient can join.")
-
-    for trial in shown:
-        site = trial["nearest_site"]
-        with st.container(border=True):
-            st.markdown(f"**{trial['title']}**")
-            st.write(f"Nearest hospital: {site['facility']}, {distance_text(site)}.")
-            kind = "Tests a treatment." if trial["study_type"] == "INTERVENTIONAL" else "Collects information, no new treatment."
-            st.caption(f"{kind} Still looking for patients. Last updated: {trial['last_updated']}.")
-            st.caption("Ask the study team how often the patient must come, and whether travel costs are paid.")
-            st.link_button("Official trial page", trial["url"])
-
-    st.divider()
-    left, right = st.columns(2)
-    if state.loaded_code:
-        if left.button("Delete my saved search", width="stretch"):
-            go("delete")
-    elif left.button("Save for later", type="primary", width="stretch"):
-        go("save")
-    if right.button("Start again", width="stretch"):
-        state.answers, state.loaded_code = {}, None
-        go("start")
+        return date.fromisoformat(iso_date).strftime("%B %Y")
+    except ValueError:
+        return iso_date or "unknown"
 
 
-def summary_lines(opts: dict) -> list[str]:
-    a = state.answers
-    travel = {t["value"]: t["label"] for t in opts["travel"]}[a["travel"]]
-    return [f"Age: {a['age_band']}", f"Sex: {a['sex']}", f"Country: {a['country']}", f"City: {a['city']}",
-            f"Travel: {travel}"]
+def where(site: dict) -> str:
+    place = "a study site" if site["facility"].strip().lower() in {"research site", "unnamed site", ""} else site["facility"]
+    distance = f"in {site['city']}" if site["distance_km"] < 5 else f"in {site['city']}, about {site['distance_km']:.0f} km away"
+    return f"{place}, {distance}"
 
 
-def save_screen(opts: dict) -> None:
-    st.subheader("Save this search for later?")
-    st.write("Only these answers would be saved:")
-    st.markdown("\n".join(f"- {line}" for line in summary_lines(opts)))
-    st.write("Nothing else. No name, no medical details. "
-             "The saved search is deleted after 30 days without use.")
-    left, right = st.columns(2)
-    if left.button("Save", type="primary", width="stretch"):
-        try:
-            state.new_code = call("POST", "/profiles", state.answers)["code"]
-        except ApiProblem as problem:
-            st.error(str(problem))
-            return
-        state.loaded_code = state.new_code  # Kept in this browser session, so "Delete" works.
-        go("show_code")
-    if right.button("Don't save", width="stretch"):
-        go("results")
-
-
-def show_code_screen() -> None:
-    code = state.pop("new_code", None)
-    if code is None:  # Shown once only: after leaving this screen it is gone.
-        go("results")
-    st.subheader("The search is saved.")
-    st.write("This is the code. Write the four words down or take a screenshot.")
-    st.code(code, language=None)
-    st.warning("We cannot show this code again. There is no way to recover a lost code.")
-    if st.button("Back to the trials", type="primary"):
-        go("results")
-
-
-def enter_code_screen() -> None:
-    st.subheader("Continue a saved search")
-    typed = st.text_input("The four words", placeholder="for example: canal candle spoon pebble")
-    if st.button("Continue", type="primary", disabled=not typed.strip()):
-        try:
-            state.answers = call("POST", "/profiles/load", {"code": typed})
-        except ApiProblem as problem:
-            st.error(str(problem))
-            return
-        state.loaded_code = typed
-        go("results")
-    back_button("start")
-
-
-def delete_screen() -> None:
-    st.subheader("Delete the saved search?")
-    st.write("The saved answers are removed at once. The code will stop working.")
-    left, right = st.columns(2)
-    if left.button("Delete", type="primary", width="stretch"):
-        try:
-            call("POST", "/profiles/delete", {"code": state.loaded_code})
-        except ApiProblem as problem:
-            st.error(str(problem))
-            return
-        state.loaded_code = None
-        state.flash = "Deleted. Nothing is saved any more."
-        go("results")
-    if right.button("Keep it", width="stretch"):
-        go("results")
+def travel_phrase(travel: str, city: str) -> str:
+    return {
+        "up_to_50_km": f"within about 50 km of {city}",
+        "up_to_150_km": f"within about 150 km of {city}",
+        "not_sure": f"within about 150 km of {city}",
+        "whole_country": "anywhere in Germany",
+        "other_countries_too": f"within about 1,000 km of {city}, also abroad",
+    }[travel]
 
 
 # ---------------------------------------------------------------------------
-# Which screen to show
+# The page
 # ---------------------------------------------------------------------------
 
 try:
-    opts = options() if state.screen in {"age", "city", "travel", "save"} else None
+    opts = options()
 except ApiProblem as problem:
     st.error(str(problem))
     st.stop()
 
-screens = {
-    "start": start_screen,
-    "age": lambda: age_screen(opts),
-    "sex": sex_screen,
-    "city": lambda: city_screen(opts),
-    "travel": lambda: travel_screen(opts),
-    "results": results_screen,
-    "save": lambda: save_screen(opts),
-    "show_code": show_code_screen,
-    "enter_code": enter_code_screen,
-    "delete": delete_screen,
-}
-screens[state.screen]()
+# Loading a code must happen before the question widgets are drawn.
+if "pending_load" in state:
+    fill_answers(state.pop("pending_load"))
+
+st.title("Find open breast cancer trials the patient may be able to join")
+st.caption("A few simple questions. No name, no account.")
+
+with st.expander("Continue a saved search", icon=":material/key:"):
+    typed = st.text_input("The four words of the code", placeholder="for example: canal candle spoon pebble")
+    if st.button("Continue", disabled=not typed.strip()):
+        try:
+            saved = call("POST", "/profiles/load", {"code": typed})
+        except ApiProblem as problem:
+            st.error(str(problem))
+        else:
+            state.pending_load, state.loaded_code, state.saved_answers = saved, typed, saved
+            st.rerun()
+
+# --- The four questions, all in one place -------------------------------------------------
+
+with st.container(border=True):
+    st.subheader("About the patient")
+    left, right = st.columns(2)
+    with left:
+        st.selectbox("How old is the patient?", opts["age_bands"], index=None, placeholder="Choose an age range",
+                     key="age_band")
+        st.selectbox("Nearest larger city (Germany)", opts["cities"]["Germany"], index=None,
+                     placeholder="Choose a city", key="city")
+    with right:
+        st.segmented_control("Sex", ["female", "male"], format_func=str.capitalize, key="sex",
+                             help="Men can also get breast cancer.")
+    travel_labels = {t["value"]: t["label"] for t in opts["travel"]}
+    st.radio("How far could the patient travel to the trial hospital, again and again?", list(travel_labels),
+             format_func=travel_labels.get, index=None, key="travel",
+             help="Many trials need regular visits, often every few weeks, for months. "
+                  "Pick a distance the patient could manage that often.")
+
+current = answers()
+if current is None:
+    st.info("Answer the four questions above. The trials appear here right away.")
+    st.stop()
+if state.get("last_answers") != current:  # New answers: start the list from the top again.
+    state.last_answers, state.shown = current, PAGE_SIZE
+
+# --- The trials ----------------------------------------------------------------------------
+
+try:
+    with st.spinner("Looking for open trials..."):
+        found = search(**current)
+except ApiProblem as problem:
+    st.error(str(problem))
+    st.stop()
+
+if "flash" in state:
+    st.success(state.pop("flash"))
+
+total, trials = found["total_found"], found["trials"]
+reach = travel_phrase(current["travel"], current["city"])
+if total == 0:
+    st.subheader(f"No open trials {reach}.")
+    st.write("A wider travel distance may help. The patient's doctor may also know other options.")
+else:
+    st.subheader(f"{total} open trials {reach}")
+    st.caption("Nearest first. Only the study team can say if the patient can join. "
+               "The patient's medical details are not checked yet.")
+
+    kind = st.segmented_control("Show", ["All", "Treatment studies", "Observational studies"], default="All",
+                                key="kind", help="Treatment studies test a new treatment. "
+                                "Observational studies only collect information; the treatment does not change.")
+    if kind == "Treatment studies":
+        trials = [t for t in trials if t["study_type"] == "INTERVENTIONAL"]
+    elif kind == "Observational studies":
+        trials = [t for t in trials if t["study_type"] != "INTERVENTIONAL"]
+
+    for trial in trials[: state.shown]:
+        with st.container(border=True):
+            label = "Treatment study" if trial["study_type"] == "INTERVENTIONAL" else "Observational study"
+            st.markdown(f"**{trial['title']}**")
+            st.write(f":material/location_on: {where(trial['nearest_site'])}")
+            st.caption(f"{label} · Looking for patients · Updated {month_year(trial['last_updated'])} · "
+                       "Ask the study team how often the patient must come and whether travel costs are paid.")
+            st.link_button("Official trial page", trial["url"], icon=":material/open_in_new:")
+
+    if len(trials) > state.shown and st.button(f"Show more ({len(trials) - state.shown} left)"):
+        state.shown += PAGE_SIZE
+        st.rerun()
+    if total > len(found["trials"]):
+        st.caption(f"Only the nearest {len(found['trials'])} of {total} trials are listed.")
+
+# --- Save, or delete a saved search --------------------------------------------------------
+
+st.divider()
+if state.loaded_code:
+    if current == state.saved_answers:
+        st.write("These answers are saved under a code.")
+    else:
+        st.write("The saved search still has the answers from when it was saved. Changes here are not saved.")
+    if st.button("Delete my saved search", icon=":material/delete:"):
+        try:
+            call("POST", "/profiles/delete", {"code": state.loaded_code})
+        except ApiProblem as problem:
+            st.error(str(problem))
+        else:
+            state.loaded_code, state.saved_answers = None, None
+            state.flash = "Deleted. Nothing is saved any more."
+            st.rerun()
+elif "new_code" in state:
+    st.success("The search is saved. This is the code. Write the four words down or take a screenshot.")
+    st.code(state.new_code, language=None)
+    st.warning("We cannot show this code again. There is no way to recover a lost code.")
+    if st.button("Done, I have written it down"):
+        state.loaded_code = state.pop("new_code")
+        st.rerun()
+else:
+    with st.expander("Save these answers for later", icon=":material/bookmark:"):
+        st.write("Only the four answers above would be saved, nothing else: no name, no medical details. "
+                 "The saved search is deleted after 30 days without use.")
+        if st.button("Save", type="primary"):
+            try:
+                state.new_code = call("POST", "/profiles", {**current, "country": "Germany"})["code"]
+                state.saved_answers = current
+            except ApiProblem as problem:
+                st.error(str(problem))
+            else:
+                st.rerun()
