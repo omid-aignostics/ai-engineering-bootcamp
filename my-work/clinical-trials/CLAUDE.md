@@ -30,8 +30,8 @@ Privacy:
 - Logs show status and timing only: no request bodies, codes, answers or database URLs.
 
 Evals (IMPLEMENTATION.md section 8):
-- `data/trials_snapshot.json` and files in `data/golden/` are never edited. New data goes
-  into a new version file.
+- `data/trials_snapshot.json` is never edited; fresher trials go into a new version file.
+  Files in `data/golden/` change only through label_page.py (the human's review).
 - Golden labels: Claude drafted the first set only because the user asked (2026-12-03).
   Never mark a label as `"by": "human"` or a trial as reviewed yourself; only the human
   does that on label_page.py. Never draft new labels without being asked. Never change a
