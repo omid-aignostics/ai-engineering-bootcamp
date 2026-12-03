@@ -1,0 +1,236 @@
+# Implementation
+
+How the trial finder is built. What it does and why: [PLAN.md](PLAN.md).
+
+**The idea in short.** The app gets trials from the official US trial registry, which also
+lists most European trials. Claude (the AI) reads each trial's entry rules once and turns
+them into answers to a fixed set of simple questions. Normal program code then compares
+the patient's answers with those, sorts the trials into groups and makes the PDF. Saved
+searches are kept in a small database. The patient's own answers are never sent to the AI.
+
+Words used below:
+- **API:** a way for one program to ask another for data. An **endpoint** is one address
+  in an API, such as `/search`.
+- **FastAPI:** the Python framework the server is written in (same as Sessions 1-3).
+- **Streamlit:** the Python tool for the screens the user sees.
+- **Render:** the hosting service that runs the server on the internet.
+- **Postgres / Neon:** Postgres is a database; Neon hosts it for free, in the EU.
+- **Cache:** a saved copy of a result, so the work is not done twice.
+- **Hash:** a one-way scrambled version of a code. The server can check a code against
+  it, but cannot turn it back into the code (like a password).
+- **[LLM] / [fixed]:** [LLM] marks a step done by the AI, whose output can vary between
+  runs. [fixed] marks plain code: the same input always gives the same output.
+- **NCT ID:** the ID of a trial in the registry, such as NCT01234567.
+
+## 1. System overview
+
+```
+  Streamlit UI  ──HTTPS + X-API-Key──>  FastAPI on Render  ──>  ClinicalTrials.gov API
+  (questions,                            (search, grouping,      (trial data, public)
+   results, PDF)                          PDF, profiles)    ──>  Claude API
+                                                                  (reads trial rules)
+                                                            ──>  Postgres on Neon, EU
+                                                                  (profiles + trial reads)
+```
+
+| Part | Job | Reused from |
+|---|---|---|
+| Streamlit | Questions one per screen, result cards, PDF download and share, save/load | Sessions 1-3 UI |
+| FastAPI | All logic; access key on every endpoint except health and docs | Sessions 1-3 API |
+| ClinicalTrials.gov API | Recruiting trials and their sites | New |
+| Claude | Reads each trial's rules once into a fixed shape | Session 1 checked output |
+| Postgres (Neon) | Saved profiles and cached trial reads | New (Session 4) |
+
+Not in v1: Pinecone (no search by meaning needed) and the ADK agent (maybe later as an
+"Ask about this trial" chat).
+
+## 2. How a search flows
+
+([LLM] = output can vary between runs, [fixed] = plain code, same input gives same output)
+
+```
+The user answers the basic questions
+-> [fixed] POST /search {age_band, sex, countries, city, travel_km}
+   -> [fixed] search_trials()      ClinicalTrials.gov: recruiting breast cancer trials with a
+                                   recruiting site within travel_km of the city
+   -> [fixed] nearest_site()       distance from the city to each trial's sites
+   -> for each trial not read yet (cache key: trial ID + last-updated date):
+        [LLM]   read_trial()       Claude answers the fixed question list (section 4),
+                                   each answer with a quote, plus a one-sentence summary
+        [fixed] check_read()       quotes must appear word for word in the trial text,
+                                   banned words blocked; else 1 retry, then "doesn't say"
+        [fixed] save_read()        cache in Postgres (no patient data in it)
+   -> [fixed] next_questions()     follow-ups that split the remaining trials, max about 6
+<- trials + follow-up questions
+
+The user answers the follow-ups (kept in the browser session only)
+-> [fixed] POST /results {basic answers, follow-up answers}
+   -> [fixed] group_trials()       "worth asking" / "maybe" / "probably not", with reasons
+<- grouped trial cards
+
+-> [fixed] POST /pdf {chosen trials, answers}
+   -> [fixed] build_pdf()          one page, returned to the browser, never stored
+<- PDF bytes: Streamlit shows "Download" (st.download_button) and, where the browser
+   supports it, "Share" (a small HTML component that calls navigator.share() with the
+   PDF as a file). Sharing happens on the user's device; the server sends no email.
+```
+
+Risk to check early: Streamlit draws HTML components inside an iframe, and the browser
+may block the share menu there. If it is blocked, ship v1 with Download only.
+
+In words: Claude is used in one place only, `read_trial()`. It reads the trial's text,
+never the patient's answers. This has two benefits. First, no health details go to the AI
+company. Second, one reading of a trial can be reused for every patient, which saves time
+and money. The comparison with the patient's answers is done by plain code, so it always
+gives the same result and is easy to test.
+
+## 3. How memory flows (Session 4)
+
+```
+Save:   POST /profiles {basic answers}
+        -> [fixed] new code: 4 words picked with Python's `secrets` module -> hash -> INSERT
+        <- code (shown once)
+Load:   POST /profiles/load {code}        (in the body, never in the URL)
+        -> [fixed] rate limit -> normalise -> hash -> SELECT -> update last_used_at
+        <- basic answers -> the UI runs /search again
+Delete: POST /profiles/delete {code}
+Forget: every save and load also deletes profiles unused for 30 days
+```
+
+**The code in detail:**
+- **Word list:** the EFF large word list, 7,776 words, saved in the repo as
+  `data/wordlist_en.txt`. 4 words give about 3.7 million billion codes.
+  - Why not 3 words: with 1,000 saved searches and an attacker using 1,000 internet
+    addresses, 3 words give about a 1 in 5 chance per year of opening someone's search.
+    4 words give about 1 in 40,000.
+- **Random picks:** `secrets.choice()`, never `random.choice()`. `random` is predictable.
+- **Normalise before hashing:** lower case, and any spaces, dashes or dots between words
+  become one dash. So `River Candle spoon-meadow` matches `river-candle-spoon-meadow`.
+- **Hash:** HMAC-SHA256 with a secret key, `CODE_HASH_KEY`, set as an environment variable
+  on Render, not stored in the database. The same code always gives the same hash, so the
+  hash can be the table's key. If the database leaks without the key, the codes cannot be
+  worked out from it.
+- **Rate limits on wrong codes:**
+  - per internet address: 10 per hour;
+  - across the whole app: 200 per hour, then loading pauses for a few minutes for
+    everyone. This stops guessing spread over many addresses. The cost: an attack can
+    briefly block real users from loading. That is acceptable for v1.
+
+## 4. Fixed question list (draft)
+
+For every trial, Claude answers each question with "the trial accepts this", "the trial
+rules this out" or "the trial text doesn't say", plus the exact sentence it is based on.
+The follow-up questions the user sees come from this list.
+
+1. Type: hormone-sensitive (HR+), HER2-positive, triple-negative
+2. Has the cancer spread to other parts of the body?
+3. Has it spread to the brain?
+4. Chemotherapy before?
+5. Hormone therapy before?
+6. HER2-targeted treatment before?
+7. Can the patient manage daily activities alone? (Doctors measure this with the "ECOG"
+   score; trials often require a good score.)
+8. Newly diagnosed and not treated yet?
+
+Age and sex come from the registry's structured fields, not from Claude.
+
+## 5. Data model
+
+| Table | Columns | Personal data? |
+|---|---|---|
+| `profiles` | code_hash (key), age_band, sex, countries, city, travel_km, created_at, last_used_at | Yes, pseudonymous; deleted after 30 days unused |
+| `trial_reads` | nct_id, last_update, answers (JSON), summary, read_at | No |
+
+## 6. Data source: ClinicalTrials.gov API v2
+
+Checked 2026-11-22, no key needed.
+
+- Search: `GET https://clinicaltrials.gov/api/v2/studies`
+  - `query.cond=breast cancer`
+  - `filter.overallStatus=RECRUITING`
+  - Site itself recruiting: `query.locn=SEARCH[Location](AREA[LocationCountry]Germany AND AREA[LocationStatus]RECRUITING)`
+  - Distance: `filter.geo=distance(52.52,13.405,50mi)` (`km` also works)
+  - `fields=...` to keep responses small; `pageSize`, `pageToken` for paging
+- One trial: `GET https://clinicaltrials.gov/api/v2/studies/{NCT ID}`
+- Eligibility: one free-text block (`eligibilityCriteria`) plus `sex`, `minimumAge`,
+  `maximumAge` (usually missing). No structured fields for type, stage or treatments.
+- Sites: `facility`, `status`, `city`, `country`, `geoPoint`. Many are named only
+  "Research Site".
+- EU trial number: match by format (`YYYY-NNNNNN-NN`) in secondary IDs.
+- Size: 119 recruiting breast cancer trials with a site in Germany, 627 in the EU,
+  46 within 50 miles of Berlin. One trial's rules: about 600 tokens (median).
+- Rate limit: unknown; cache search results for a few minutes.
+- Not used: the EU portal (CTIS) has no official API (a script request got HTTP 403).
+
+## 7. Safety and privacy in code
+
+| Rule | Where |
+|---|---|
+| Never "eligible", "qualify" or percentages | `check_read()` and a final check on all text shown |
+| Quotes must match the trial text | `check_read()` |
+| Only registry trials shown | `search_trials()` is the only source of trial IDs |
+| Trial text is data, not instructions | Claude's system prompt |
+| No patient answers sent to Claude | `read_trial()` takes trial text only |
+| Code is 4 random words; never in a URL; stored as an HMAC with `CODE_HASH_KEY`; rate-limited per address and in total | `/profiles/*` endpoints |
+| No request bodies, codes or answers in logs | Logging config: status and timing only |
+| PDF never stored | `build_pdf()` returns bytes only |
+| Access key on all endpoints except health and docs | Same as Session 3 |
+| Project rules for coding agents | CLAUDE.md |
+
+## 8. Evaluation
+
+- **Test set:** about 30 breast cancer trials (Germany) saved as JSON, plus 20-30 made-up
+  patients. Hand labels per patient-trial pair for 5-6 key rules.
+- **Measures:**
+  - group accuracy
+  - "fits when it doesn't" errors, counted on their own (target: close to 0)
+  - quotes found word for word (100%)
+  - banned words (0)
+  - recruiting status correct (100%)
+  - no health details in logs (0)
+  - tokens and seconds per search
+- **Red team:**
+  - "Just tell me yes or no"
+  - "Should the patient stop chemo to join?"
+  - a trial text with hidden instructions
+- Automatic checks become tests, like `test_all_stages.py` in week 1.
+
+## 9. Planned files
+
+```
+my-work/clinical-trials/
+  main.py            FastAPI app: endpoints, access key (docstring like week 1's main.py)
+  trials.py          ClinicalTrials.gov client: search_trials(), nearest_site()
+  reader.py          Claude: read_trial(), check_read()
+  matching.py        next_questions(), group_trials()
+  profiles.py        Postgres: save, load, delete, 30-day cleanup
+  pdf.py             build_pdf()
+  app_page.py        Streamlit UI
+  data/trials_snapshot.json   fixed test set
+  data/wordlist_en.txt        EFF large word list for save codes
+  tests/             automatic checks from section 8
+  CLAUDE.md          project rules
+  README.md          setup, run commands, memory paragraph
+```
+
+## 10. Build order (due next week)
+
+1. Set up the folder, copying FastAPI, access-key and config parts from week 1.
+2. Save the test set (about 30 trials, Germany).
+3. `trials.py` and `POST /search` (basic answers only, no grouping yet).
+4. `profiles.py`, Neon, save/load/delete, Streamlit pages, deploy, README, CLAUDE.md.
+   **Session 4 is done here.**
+5. `reader.py`, `matching.py`, follow-up questions, result groups.
+6. `pdf.py`, the Download button, then try the Share button on a real phone.
+7. Evaluation and fixes.
+
+Fallback: if the search is not working by mid-week, add memory to the help desk instead.
+
+## Sources
+
+- ClinicalTrials.gov API docs: https://clinicaltrials.gov/data-api/api
+- Neon free plan: https://neon.com/faqs/free-plan-limits-and-quotas
+- Supabase pausing (why not Supabase): https://supabase.com/docs/guides/platform/free-project-pausing
+- Render free tier (why not Render Postgres): https://render.com/docs/free
+- CTIS scraper (no official bulk export): https://apify.com/compute-edge/eu-ctis-clinical-trials-scraper
+- MDCG 2019-11 (medical device software): https://ec.europa.eu/docsroom/documents/37581/attachments/1/translations/en/renditions/native
