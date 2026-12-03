@@ -33,7 +33,8 @@ CITIES_FILE = Path(__file__).resolve().parent / "data" / "cities.json"
 FIELDS = "|".join(
     "protocolSection." + m
     for m in ["identificationModule", "statusModule", "conditionsModule", "eligibilityModule",
-              "contactsLocationsModule.locations", "designModule.studyType"]
+              "contactsLocationsModule.locations", "designModule.studyType",
+              "descriptionModule.briefSummary"]  # The summary text is read by Claude (reader.py).
 )
 
 # The travel question (PLAN.md step 1): answer -> km, or None for "anywhere in the country".

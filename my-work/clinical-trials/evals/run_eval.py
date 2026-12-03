@@ -25,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # So `python evals/run_eval.py` finds golden.py, questions.py, ...
 
+from dotenv import load_dotenv  # noqa: E402
+
 import golden  # noqa: E402
 from questions import QUESTION_IDS, trial_text  # noqa: E402
 
@@ -140,6 +142,7 @@ def main() -> None:
     parser.add_argument("--model", help="Claude model for reader.py (default: reader.DEFAULT_MODEL)")
     parser.add_argument("--from-file", type=Path, help="score the readings saved in an earlier run file")
     args = parser.parse_args()
+    load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY for reader.py
 
     data = golden.load_golden()
     snapshot = golden.load_snapshot()

@@ -159,3 +159,39 @@ def test_search_returns_postcode_and_map_link() -> None:
     sites = [t["nearest_site"] for t in response.json()["trials"]]
     assert all(s["maps_url"].startswith("https://www.google.com/maps/") for s in sites)
     assert any(s["zip"] for s in sites)
+
+
+# --- summaries and the breast cancer filter (Claude's readings faked here) ----------------
+
+import trial_reads  # noqa: E402
+
+
+def test_search_hides_non_breast_trials_and_adds_summaries(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = {**BODY, "city": "Berlin", "travel": "whole_country"}
+    everything = client.post("/search", json=body, headers=KEY).json()
+    first, second, *_ = [t["nct_id"] for t in everything["trials"]]
+    fake = {first: {"answers": {"q0": {"answer": "ruled_out"}}, "summary": "not shown"},
+            second: {"answers": {"q0": {"answer": "required"}}, "summary": "This trial tests a new drug."}}
+    monkeypatch.setattr(trial_reads, "lookup", lambda studies: dict(fake))
+    monkeypatch.setattr(trial_reads, "read_missing", lambda studies, limit=None: {})
+
+    data = client.post("/search", json=body, headers=KEY).json()
+    ids = [t["nct_id"] for t in data["trials"]]
+    assert first not in ids and data["not_breast_cancer_hidden"] == 1
+    assert data["total_found"] == everything["total_found"] - 1
+    assert next(t for t in data["trials"] if t["nct_id"] == second)["summary"] == "This trial tests a new drug."
+    assert data["not_read_yet"] == len(ids) - 1
+
+
+def test_search_reads_at_most_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = {}
+    monkeypatch.setattr(trial_reads, "lookup", lambda studies: {})
+    monkeypatch.setattr(trial_reads, "read_missing", lambda studies, limit=None: asked.update(n=len(studies), limit=limit) or {})
+    client.post("/search", json={**BODY, "travel": "whole_country"}, headers=KEY)
+    assert asked["limit"] == 10 and asked["n"] > 10
+
+
+def test_without_a_database_nothing_is_read() -> None:
+    study = STUDIES[0]
+    assert trial_reads.lookup([study]) == {}
+    assert trial_reads.read_missing([study]) == {}  # No database: Claude is never called.

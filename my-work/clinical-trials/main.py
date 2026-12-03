@@ -39,6 +39,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
 import profiles
+import trial_reads
 import trials
 
 # ---------------------------------------------------------------------------
@@ -53,12 +54,13 @@ log = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Create the profiles table if it is missing. Without a database the rest still works."""
+    """Create the tables if they are missing. Without a database the rest still works."""
     try:
         profiles.init_db()
+        trial_reads.init_db()
     except (profiles.NotConfigured, psycopg.Error) as error:
         # Only the error type: the message could contain the database address.
-        log.warning("Saved searches are off: %s", type(error).__name__)
+        log.warning("Saved searches and trial summaries are off: %s", type(error).__name__)
     yield
 
 
@@ -143,12 +145,18 @@ class TrialOut(BaseModel):
     last_updated: str
     url: str
     nearest_site: SiteOut
+    summary: str | None  # One plain sentence written by Claude from the trial text; None = not read yet.
 
 
 class SearchResponse(BaseModel):
     total_found: int  # All trials within reach; `trials` holds the nearest MAX_RESULTS.
     travel_km: int | None  # The distance used; None = anywhere in the country.
     trials: list[TrialOut]
+    not_breast_cancer_hidden: int  # Trials Claude read as not for breast cancer (question 0).
+    not_read_yet: int  # Shown trials without a reading yet (summary missing, filter not applied).
+
+
+MAX_READS_PER_SEARCH = 10  # New or updated trials read during one search; the rest wait for the next.
 
 
 class CodeRequest(BaseModel):
@@ -188,7 +196,9 @@ def search(body: SearchRequest) -> SearchResponse:
     """Recruiting breast cancer trials with a recruiting hospital within reach, nearest first.
 
     Only the basic answers are used here. Age and sex are checked against the registry's own
-    fields; the entry rules are read by Claude in a later step.
+    fields. Claude's stored readings (trial_reads.py) add a plain summary and drop trials read
+    as "not for breast cancer"; trials not read yet are read now, at most MAX_READS_PER_SEARCH.
+    The patient's answers are never sent to Claude: only the trial's own text is.
     """
     if trials.find_city(body.country, body.city) is None:
         raise HTTPException(status_code=422, detail=f"Unknown city for {body.country}. See GET /options.")
@@ -196,11 +206,22 @@ def search(body: SearchRequest) -> SearchResponse:
         hits, total = trials.search_trials(body.age_band, body.sex, body.country, body.city, body.travel)
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="The trial registry did not answer. Please try again in a minute.")
+    reads = trial_reads.lookup([h.study for h in hits])
+    missing = [h.study for h in hits if h.nct_id not in reads]
+    reads.update(trial_reads.read_missing(missing, limit=MAX_READS_PER_SEARCH))
+
+    def not_breast(nct_id: str) -> bool:
+        return reads.get(nct_id, {}).get("answers", {}).get("q0", {}).get("answer") == "ruled_out"
+
+    kept = [h for h in hits if not not_breast(h.nct_id)]
     return SearchResponse(
-        total_found=total,
+        total_found=total - (len(hits) - len(kept)),
         travel_km=trials.TRAVEL_KM[body.travel],
         trials=[TrialOut(nct_id=h.nct_id, title=h.title, study_type=h.study_type, last_updated=h.last_updated,
-                         url=h.url, nearest_site=SiteOut(**vars(h.nearest_site))) for h in hits],
+                         url=h.url, nearest_site=SiteOut(**vars(h.nearest_site)),
+                         summary=reads.get(h.nct_id, {}).get("summary")) for h in kept],
+        not_breast_cancer_hidden=len(hits) - len(kept),
+        not_read_yet=sum(h.nct_id not in reads for h in kept),
     )
 
 

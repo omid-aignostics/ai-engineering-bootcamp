@@ -15,6 +15,9 @@ Status: build steps 1-4 of 9 done (Session 4 milestone):
 Step 5 (golden set and eval script) done on 2026-12-03, with Claude's draft labels waiting
 for human review on `label_page.py`. Step 6 started: `reader.py` (Claude Sonnet 5.5 reads each
 trial; `python reader.py NCT07173751` reads one), first eval run saved in `evals/runs/`.
+The family page shows Claude's one-sentence summary on each card and hides trials Claude read
+as not for breast cancer. All 106 recruiting trials in Germany were read ahead on 2026-12-03
+($1.29, stored in `trial_reads`); a search reads at most 10 new or updated trials itself.
 
 ## Deploy on Render
 
@@ -63,4 +66,6 @@ pytest                                  # automatic checks
 streamlit run label_page.py --server.port 8502   # review the golden labels (no server needed)
 python evals/run_eval.py reading        # eval: Claude's readings vs. the golden set (step 6 on)
 python evals/run_eval.py drafts         # how many of Claude's draft labels you changed
+python scripts/read_ahead.py --dry-run  # trials without a stored reading, and the rough cost
+python scripts/read_ahead.py            # read them now (Claude Sonnet, about 1-2 cents per trial)
 ```

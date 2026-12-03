@@ -20,11 +20,11 @@ import time
 from pathlib import Path
 
 import anthropic
-from dotenv import load_dotenv
 
 from questions import ANSWERS, QUESTIONS, quote_found, trial_text
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+# No load_dotenv() here: importing this module must never switch on live keys (tests import it).
+# The programs that are started directly load .env: main.py, evals/run_eval.py, scripts/, and below.
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 PROMPT_VERSION = "v1"
@@ -34,7 +34,15 @@ EFFORT = "medium"  # Thinking depth; recorded in every run so effort levels can 
 PRICES = {"claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
 BANNED = re.compile(r"\b(eligib\w*|qualif\w*|score\w*|percent\w*|\d+\s?%)", re.IGNORECASE)
 
-client = anthropic.Anthropic()  # Reads ANTHROPIC_API_KEY; never hard-code keys.
+_client: anthropic.Anthropic | None = None
+
+
+def client() -> anthropic.Anthropic:
+    """Created on first use, so the server starts even without ANTHROPIC_API_KEY (then nothing is read)."""
+    global _client
+    if _client is None:
+        _client = anthropic.Anthropic()  # Reads ANTHROPIC_API_KEY; never hard-code keys.
+    return _client
 
 
 # ---------------------------------------------------------------------------
@@ -110,7 +118,7 @@ def check_read(reading: dict, text: str) -> list[str]:
 
 
 def _ask(model: str, messages: list[dict]) -> tuple[dict, anthropic.types.beta.BetaMessage]:
-    response = client.beta.messages.create(
+    response = client().beta.messages.create(
         model=model,
         max_tokens=16000,
         system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
@@ -181,6 +189,10 @@ if __name__ == "__main__":
     # Quick look at one trial: python reader.py NCT07173751
     import sys
 
+    from dotenv import load_dotenv
+
     import golden
+
+    load_dotenv(Path(__file__).resolve().parent / ".env")
     result = read_trial(golden.load_snapshot()[sys.argv[1] if len(sys.argv) > 1 else "NCT07173751"])
     print(json.dumps(result, indent=1, ensure_ascii=False))

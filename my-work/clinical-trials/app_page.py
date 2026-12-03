@@ -205,7 +205,11 @@ else:
     for trial in trials[: state.shown]:
         with st.container(border=True):
             label = "Treatment study" if trial["study_type"] == "INTERVENTIONAL" else "Observational study"
-            st.markdown(f"**{trial['title']}**")
+            if trial.get("summary"):
+                st.markdown(f"**{trial['summary']}**")
+                st.caption(f"Summary written by AI from the trial text. Official title: {trial['title']}")
+            else:
+                st.markdown(f"**{trial['title']}**")
             st.write(f":material/location_on: {where(trial['nearest_site'])}")
             st.caption(f"{label} · Looking for patients · Updated {month_year(trial['last_updated'])} · "
                        "Ask the study team how often the patient must come and whether travel costs are paid.")
@@ -222,6 +226,11 @@ else:
         st.rerun()
     if total > len(found["trials"]):
         st.caption(f"Only the nearest {len(found['trials'])} of {total} trials are listed.")
+    if found.get("not_breast_cancer_hidden"):
+        st.caption(f"{found['not_breast_cancer_hidden']} trial(s) hidden: the AI read their rules as not for "
+                   "breast cancer.")
+    if found.get("not_read_yet"):
+        st.caption(f"{found['not_read_yet']} trial(s) are not summarised yet. Search again later to see more.")
 
 # --- Save, or delete a saved search --------------------------------------------------------
 

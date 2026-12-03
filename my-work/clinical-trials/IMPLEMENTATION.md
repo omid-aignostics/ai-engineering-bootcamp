@@ -171,7 +171,7 @@ Age and sex come from the registry's structured fields, not from Claude.
 | Table | Columns | Personal data? |
 |---|---|---|
 | `profiles` | code_hash (key), age_band, sex, country, city, travel (the answer, e.g. `up_to_50_km`), created_at, last_used_at | Yes, pseudonymous; deleted after 30 days unused |
-| `trial_reads` | nct_id, last_update, answers (JSON), summary, read_at | No |
+| `trial_reads` | nct_id, last_update, prompt_version (key together), model, answers (JSON), summary, problems (JSON), cost_usd, read_at | No |
 
 ## 6. Data source: ClinicalTrials.gov API v2
 
