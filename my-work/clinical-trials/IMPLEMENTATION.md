@@ -50,10 +50,13 @@ Not in v1: Pinecone (no search by meaning needed) and the ADK agent (maybe later
 
 ```
 The user answers the basic questions
--> [fixed] POST /search {age_band, sex, countries, city, travel_km}
-   -> [fixed] search_trials()      ClinicalTrials.gov: recruiting breast cancer trials with a
-                                   recruiting site within travel_km of the city
-   -> [fixed] nearest_site()       distance from the city to each trial's sites
+-> [fixed] POST /search {age_band, sex, country, city, travel}
+   -> [fixed] search_trials()      ClinicalTrials.gov: all recruiting breast cancer trials with a
+                                   recruiting German site (cached 10 min); age and sex checked
+                                   against the registry's own fields
+   -> [fixed] nearest_site()       nearest recruiting site, with wrong registry coordinates
+                                   corrected (section 6); keeps trials within the travel
+                                   distance, nearest 50 first
    -> for each trial not read yet (cache key: trial ID + last-updated date):
         [LLM]   read_trial()       Claude answers the fixed question list (section 4),
                                    each answer with a quote, plus a one-sentence summary
@@ -177,6 +180,24 @@ Checked 2026-11-22, no key needed.
     trial. Decision: Claude answers question 0 (section 4) and the app drops trials it
     marks "not for breast cancer"; the eval measures it. The prostate trial stays in the snapshot as a case
     the app must not show.
+- **Wrong coordinates for some cities** (checked 2026-12-03):
+  - Site coordinates are per city, not per hospital. So every hospital in Berlin is 0 km
+    from Berlin, and distances are city to city.
+  - The registry places 32 of 41 "München" sites in villages of the same name (one 400 km
+    north), and 15 "Frankfurt" sites in a village in Bavaria. The other 44 checked cities
+    are within 3 km.
+  - Fix in `trials.site_point()`: if a site's city is in `data/cities.json` but its
+    coordinates are more than 30 km from that city, use the city's checked coordinates.
+    In the snapshot, this finds 7 trials within 50 km of Munich instead of 3.
+- **The registry's distance filter (`filter.geo`) is not used for Germany.** It counts
+  hospitals that are not recruiting (11 of 46 trials within 50 km of Berlin had no
+  recruiting hospital in that radius), and it uses the wrong coordinates above. Instead,
+  the app downloads all recruiting trials with a recruiting German site (about 100, under
+  1 second) and measures distances itself. Result: 34 trials within 50 km of Berlin.
+- **"Also other countries"** means a recruiting hospital within 1,000 km, in any country.
+  This uses `filter.geo`, which is fine at that distance. From Passau it finds 477 trials;
+  only the nearest 50 are kept (`MAX_RESULTS`), and these were all in Germany, Austria and
+  Czechia. Open: whether to show more, since each kept trial is later read by Claude.
 - Not used: the EU portal (CTIS) has no official API (a script request got HTTP 403).
 
 ## 7. Safety and privacy in code
@@ -261,6 +282,7 @@ Also measured on every run: quotes found word for word (100%), recruiting status
 my-work/clinical-trials/
   main.py            FastAPI app: endpoints, access key (docstring like week 1's main.py)
   trials.py          ClinicalTrials.gov client: search_trials(), nearest_site()
+  data/cities.json   46 German cities with checked coordinates (the city question)
   reader.py          Claude: read_trial(), check_read()
   matching.py        next_questions(), group_trials()
   profiles.py        Postgres: save, load, delete, 30-day cleanup

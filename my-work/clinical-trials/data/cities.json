@@ -1,0 +1,316 @@
+{
+ "_note": "City centres for the 'nearest larger city' question. Checked 2026-12-03 against the registry's site coordinates: all within 3 km, except the registry's own wrong points for München and Frankfurt.",
+ "Germany": [
+  {
+   "name": "Aachen",
+   "lat": 50.776,
+   "lon": 6.084,
+   "also_written": []
+  },
+  {
+   "name": "Augsburg",
+   "lat": 48.371,
+   "lon": 10.898,
+   "also_written": []
+  },
+  {
+   "name": "Berlin",
+   "lat": 52.52,
+   "lon": 13.405,
+   "also_written": []
+  },
+  {
+   "name": "Bielefeld",
+   "lat": 52.021,
+   "lon": 8.532,
+   "also_written": []
+  },
+  {
+   "name": "Bonn",
+   "lat": 50.737,
+   "lon": 7.098,
+   "also_written": []
+  },
+  {
+   "name": "Braunschweig",
+   "lat": 52.269,
+   "lon": 10.521,
+   "also_written": []
+  },
+  {
+   "name": "Bremen",
+   "lat": 53.079,
+   "lon": 8.802,
+   "also_written": []
+  },
+  {
+   "name": "Chemnitz",
+   "lat": 50.833,
+   "lon": 12.92,
+   "also_written": []
+  },
+  {
+   "name": "Cologne",
+   "lat": 50.938,
+   "lon": 6.96,
+   "also_written": [
+    "Köln",
+    "Koeln"
+   ]
+  },
+  {
+   "name": "Cottbus",
+   "lat": 51.756,
+   "lon": 14.333,
+   "also_written": []
+  },
+  {
+   "name": "Dortmund",
+   "lat": 51.514,
+   "lon": 7.468,
+   "also_written": []
+  },
+  {
+   "name": "Dresden",
+   "lat": 51.05,
+   "lon": 13.738,
+   "also_written": []
+  },
+  {
+   "name": "Düsseldorf",
+   "lat": 51.227,
+   "lon": 6.774,
+   "also_written": [
+    "Duesseldorf",
+    "Dusseldorf"
+   ]
+  },
+  {
+   "name": "Erfurt",
+   "lat": 50.978,
+   "lon": 11.029,
+   "also_written": []
+  },
+  {
+   "name": "Essen",
+   "lat": 51.456,
+   "lon": 7.012,
+   "also_written": []
+  },
+  {
+   "name": "Frankfurt am Main",
+   "lat": 50.11,
+   "lon": 8.682,
+   "also_written": [
+    "Frankfurt",
+    "Frankfurt/Main",
+    "Frankfurt a. M."
+   ]
+  },
+  {
+   "name": "Freiburg",
+   "lat": 47.999,
+   "lon": 7.842,
+   "also_written": [
+    "Freiburg im Breisgau"
+   ]
+  },
+  {
+   "name": "Göttingen",
+   "lat": 51.541,
+   "lon": 9.916,
+   "also_written": [
+    "Goettingen"
+   ]
+  },
+  {
+   "name": "Halle (Saale)",
+   "lat": 51.483,
+   "lon": 11.97,
+   "also_written": [
+    "Halle",
+    "Halle/Saale"
+   ]
+  },
+  {
+   "name": "Hamburg",
+   "lat": 53.551,
+   "lon": 9.994,
+   "also_written": []
+  },
+  {
+   "name": "Hanover",
+   "lat": 52.376,
+   "lon": 9.732,
+   "also_written": [
+    "Hannover"
+   ]
+  },
+  {
+   "name": "Heidelberg",
+   "lat": 49.398,
+   "lon": 8.672,
+   "also_written": []
+  },
+  {
+   "name": "Jena",
+   "lat": 50.927,
+   "lon": 11.589,
+   "also_written": []
+  },
+  {
+   "name": "Karlsruhe",
+   "lat": 49.007,
+   "lon": 8.404,
+   "also_written": []
+  },
+  {
+   "name": "Kassel",
+   "lat": 51.312,
+   "lon": 9.479,
+   "also_written": []
+  },
+  {
+   "name": "Kiel",
+   "lat": 54.323,
+   "lon": 10.123,
+   "also_written": []
+  },
+  {
+   "name": "Leipzig",
+   "lat": 51.34,
+   "lon": 12.375,
+   "also_written": []
+  },
+  {
+   "name": "Lübeck",
+   "lat": 53.866,
+   "lon": 10.687,
+   "also_written": [
+    "Luebeck"
+   ]
+  },
+  {
+   "name": "Magdeburg",
+   "lat": 52.12,
+   "lon": 11.628,
+   "also_written": []
+  },
+  {
+   "name": "Mainz",
+   "lat": 49.993,
+   "lon": 8.247,
+   "also_written": []
+  },
+  {
+   "name": "Mannheim",
+   "lat": 49.487,
+   "lon": 8.466,
+   "also_written": []
+  },
+  {
+   "name": "Munich",
+   "lat": 48.137,
+   "lon": 11.575,
+   "also_written": [
+    "München",
+    "Muenchen"
+   ]
+  },
+  {
+   "name": "Münster",
+   "lat": 51.961,
+   "lon": 7.626,
+   "also_written": [
+    "Muenster"
+   ]
+  },
+  {
+   "name": "Nuremberg",
+   "lat": 49.452,
+   "lon": 11.077,
+   "also_written": [
+    "Nürnberg",
+    "Nuernberg"
+   ]
+  },
+  {
+   "name": "Oldenburg",
+   "lat": 53.143,
+   "lon": 8.214,
+   "also_written": []
+  },
+  {
+   "name": "Osnabrück",
+   "lat": 52.28,
+   "lon": 8.047,
+   "also_written": [
+    "Osnabrueck"
+   ]
+  },
+  {
+   "name": "Passau",
+   "lat": 48.574,
+   "lon": 13.461,
+   "also_written": []
+  },
+  {
+   "name": "Potsdam",
+   "lat": 52.391,
+   "lon": 13.064,
+   "also_written": []
+  },
+  {
+   "name": "Regensburg",
+   "lat": 49.013,
+   "lon": 12.102,
+   "also_written": []
+  },
+  {
+   "name": "Rostock",
+   "lat": 54.092,
+   "lon": 12.099,
+   "also_written": []
+  },
+  {
+   "name": "Saarbrücken",
+   "lat": 49.24,
+   "lon": 6.997,
+   "also_written": [
+    "Saarbruecken"
+   ]
+  },
+  {
+   "name": "Schwerin",
+   "lat": 53.635,
+   "lon": 11.401,
+   "also_written": []
+  },
+  {
+   "name": "Stuttgart",
+   "lat": 48.776,
+   "lon": 9.183,
+   "also_written": []
+  },
+  {
+   "name": "Trier",
+   "lat": 49.75,
+   "lon": 6.637,
+   "also_written": []
+  },
+  {
+   "name": "Ulm",
+   "lat": 48.401,
+   "lon": 9.988,
+   "also_written": []
+  },
+  {
+   "name": "Würzburg",
+   "lat": 49.792,
+   "lon": 9.954,
+   "also_written": [
+    "Wuerzburg"
+   ]
+  }
+ ]
+}

@@ -4,7 +4,9 @@ What the app does and why: PLAN.md. How it is built: IMPLEMENTATION.md.
 
 Endpoints:
     GET  /health    Is the server up? Public, spends nothing.
-    (Coming next: POST /search, /results, /pdf and /profiles/*. Build order in IMPLEMENTATION.md.)
+    GET  /options   The answers the basic questions allow: age ranges, cities, travel choices.
+    POST /search    Recruiting trials the patient could reach, nearest first (trials.py).
+    (Coming next: /results, /pdf and /profiles/*. Build order in IMPLEMENTATION.md.)
 
     Every endpoint except /health, /docs and /openapi.json needs the X-API-Key header,
     which must equal API_ACCESS_KEY (same check as week 1).
@@ -19,10 +21,15 @@ What runs what (from my-work/clinical-trials, after `source .venv/bin/activate`)
 import os
 import secrets
 from pathlib import Path
+from typing import Literal
 
+import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Security
 from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, ConfigDict
+
+import trials
 
 # ---------------------------------------------------------------------------
 # 1. Setup: runs once, when the server starts.
@@ -72,7 +79,90 @@ def require_api_key(key: str | None = Security(api_key_header)) -> None:
 # ---------------------------------------------------------------------------
 
 
+AgeBand = Literal["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
+Travel = Literal["up_to_50_km", "up_to_150_km", "whole_country", "other_countries_too", "not_sure"]
+
+# What the screens show for each travel answer (PLAN.md, step 1).
+TRAVEL_LABELS = {
+    "up_to_50_km": "Up to about 1 hour (about 50 km)",
+    "up_to_150_km": "Up to about 2 hours (about 150 km)",
+    "whole_country": "Anywhere in the country",
+    "other_countries_too": "Also other countries",
+    "not_sure": "I'm not sure",
+}
+
+
+class SearchRequest(BaseModel):
+    """The basic answers from step 1. Unknown fields are rejected (422)."""
+
+    model_config = ConfigDict(extra="forbid")
+    age_band: AgeBand
+    sex: Literal["female", "male"]
+    country: Literal["Germany"]  # More countries need their own city list in data/cities.json.
+    city: str
+    travel: Travel
+
+
+class SiteOut(BaseModel):
+    facility: str
+    city: str
+    country: str
+    distance_km: float
+
+
+class TrialOut(BaseModel):
+    nct_id: str
+    title: str
+    study_type: str
+    last_updated: str
+    url: str
+    nearest_site: SiteOut
+
+
+class SearchResponse(BaseModel):
+    total_found: int  # All trials within reach; `trials` holds the nearest MAX_RESULTS.
+    travel_km: int | None  # The distance used; None = anywhere in the country.
+    trials: list[TrialOut]
+
+
 @app.get("/health")
 def health() -> dict:
     """Public check that the server is running. Calls nothing outside and spends no tokens."""
     return {"ok": True}
+
+
+@app.get("/options", dependencies=[Depends(require_api_key)])
+def options() -> dict:
+    """Everything the basic questions can be answered with, so the screens never hard-code it."""
+    return {
+        "age_bands": list(trials.AGE_BANDS),
+        "sexes": ["female", "male"],
+        "cities": {country: [c["name"] for c in cities] for country, cities in trials.CITIES.items()},
+        "travel": [{"value": v, "label": TRAVEL_LABELS[v], "km": trials.TRAVEL_KM[v]} for v in TRAVEL_LABELS],
+    }
+
+
+@app.post(
+    "/search",
+    dependencies=[Depends(require_api_key)],
+    responses={422: {"description": "Unknown city or invalid answers"},
+               502: {"description": "The trial registry did not answer"}},
+)
+def search(body: SearchRequest) -> SearchResponse:
+    """Recruiting breast cancer trials with a recruiting hospital within reach, nearest first.
+
+    Only the basic answers are used here. Age and sex are checked against the registry's own
+    fields; the entry rules are read by Claude in a later step.
+    """
+    if trials.find_city(body.country, body.city) is None:
+        raise HTTPException(status_code=422, detail=f"Unknown city for {body.country}. See GET /options.")
+    try:
+        hits, total = trials.search_trials(body.age_band, body.sex, body.country, body.city, body.travel)
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="The trial registry did not answer. Please try again in a minute.")
+    return SearchResponse(
+        total_found=total,
+        travel_km=trials.TRAVEL_KM[body.travel],
+        trials=[TrialOut(nct_id=h.nct_id, title=h.title, study_type=h.study_type, last_updated=h.last_updated,
+                         url=h.url, nearest_site=SiteOut(**vars(h.nearest_site))) for h in hits],
+    )
