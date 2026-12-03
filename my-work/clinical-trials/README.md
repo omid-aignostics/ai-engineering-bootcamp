@@ -4,7 +4,8 @@ Helps relatives find open breast cancer trials the patient may be able to join.
 What it does and why: [PLAN.md](PLAN.md). How it is built: [IMPLEMENTATION.md](IMPLEMENTATION.md).
 Other tools in this space: [COMPETITORS.md](COMPETITORS.md).
 
-Status: build step 1 of 9 done (server skeleton with access key and `/health`).
+Status: build steps 1-2 of 9 done (server skeleton with access key and `/health`; fixed
+test set of 30 trials in `data/trials_snapshot.json`).
 
 ## Setup
 

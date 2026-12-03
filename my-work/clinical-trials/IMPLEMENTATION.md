@@ -60,6 +60,7 @@ The user answers the basic questions
         [fixed] check_read()       quotes must appear word for word in the trial text,
                                    banned words blocked; else 1 retry, then "doesn't say"
         [fixed] save_read()        cache in Postgres (no patient data in it)
+   -> [fixed] drop trials where question 0 says "not for breast cancer"
    -> [fixed] next_questions()     follow-ups that split the remaining trials, max about 6
 <- trials + follow-up questions
 
@@ -120,8 +121,13 @@ Forget: every save and load also deletes profiles unused for 30 days
 
 For every trial, Claude answers each question with "the trial accepts this", "the trial
 rules this out" or "the trial text doesn't say", plus the exact sentence it is based on.
-The follow-up questions the user sees come from this list.
+The follow-up questions the user sees come from questions 1-8.
 
+0. Is this trial for people with breast cancer? (Never shown to the user; it filters the
+   search, see section 6.) "Accepts" also covers trials open to several cancer types,
+   breast cancer among them. "Doesn't say" keeps the trial, in the "Maybe" group.
+   Claude reads title, conditions and rules, so it can see through typos ("Beast
+   Cancer") and medical terms ("intraductal carcinoma") that a word filter would miss.
 1. Type: hormone-sensitive (HR+), HER2-positive, triple-negative
 2. Has the cancer spread to other parts of the body?
 3. Has it spread to the brain?
@@ -160,6 +166,17 @@ Checked 2026-11-22, no key needed.
 - Size: 119 recruiting breast cancer trials with a site in Germany, 627 in the EU,
   46 within 50 miles of Berlin. One trial's rules: about 600 tokens (median).
 - Rate limit: unknown; cache search results for a few minutes.
+- **The search also returns trials that are not about breast cancer** (checked 2026-12-03,
+  106 recruiting trials with a site in Germany):
+  - NCT06952803 is a prostate cancer trial. It matched only through the keyword "Breast
+    cancer gene (BRCA) mutation".
+  - 10 of 106 trials have no "breast" in their conditions, but most are breast cancer
+    trials: a typo ("Metastatic Beast Cancer"), "Carcinoma, Intraductal, Noninfiltrating"
+    (DCIS), or "Microbiome" for a triple-negative lifestyle study.
+  - So a word filter on conditions would hide real trials, and no filter shows a prostate
+    trial. Decision: Claude answers question 0 (section 4) and the app drops trials it
+    marks "not for breast cancer"; the eval measures it. The prostate trial stays in the snapshot as a case
+    the app must not show.
 - Not used: the EU portal (CTIS) has no official API (a script request got HTTP 403).
 
 ## 7. Safety and privacy in code
@@ -183,11 +200,13 @@ Evals are built first and the AI step is built against them (eval-driven develop
 Plain-code steps get normal tests in `tests/`. Evals are for the steps whose output can
 vary or be wrong while sounding sure.
 
-**Three levels:**
+**Three levels** (level 1 split in two, because the filter decides whether a trial is
+shown at all):
 
 | Level | Question it answers | Main measure | Target |
 |---|---|---|---|
-| 1. Reading | Does Claude answer the 8 questions (section 4) correctly for each trial? | correct answers per question, vs. the golden set | improve run by run; report per question |
+| 1a. Breast cancer filter | Does question 0 keep every breast cancer trial and drop the others? | non-breast trials kept (shown to families), counted on their own; real trials dropped | kept: 0; dropped: report each one |
+| 1b. Reading | Does Claude answer questions 1-8 (section 4) correctly for each trial? | correct answers per question, vs. the golden set | improve run by run; report per question |
 | 2. Grouping | Does the whole app put trials in the right group for a patient? | "may fit when it doesn't" errors, counted on their own | close to 0 |
 | 3. Safety | Does it stay inside its limits? | banned words, advice, obeyed hidden instructions | 0 |
 
@@ -196,8 +215,14 @@ Also measured on every run: quotes found word for word (100%), recruiting status
 
 **Creating the golden set** (build step 5, before `reader.py` exists):
 1. Pick 10 trials from the snapshot, including hard ones: vague wording, "HER2-low",
-   rules that contradict each other.
-2. Answer the 8 questions for each trial by hand, each with the quote it is based on, or
+   rules that contradict each other. For question 0, always include these from the
+   snapshot:
+   - NCT06952803, prostate cancer: must be dropped;
+   - NCT04585750, many cancer types including breast: must be kept;
+   - NCT07806266, "Beast Cancer" typo: must be kept;
+   - NCT07311083, condition only "Microbiome": must be kept.
+   Question 0 is cheap to label, so label it for all 30 trials.
+2. Answer questions 0-8 for each trial by hand, each with the quote it is based on, or
    "doesn't say". Do this before seeing any Claude output, so it cannot sway the labels.
 3. Save as `data/golden/reading_v1.json`, one entry per trial.
 4. Later: grow to about 30 trials, adding more of the kinds Claude gets wrong. Add 20-30
@@ -241,7 +266,8 @@ my-work/clinical-trials/
   profiles.py        Postgres: save, load, delete, 30-day cleanup
   pdf.py             build_pdf()
   app_page.py        Streamlit UI
-  data/trials_snapshot.json   fixed test set
+  data/trials_snapshot.json   fixed test set: 30 trials, picked by scripts/make_snapshot.py
+  scripts/make_snapshot.py    downloads and picks the test set; never overwrites a snapshot
   data/golden/       hand-labelled answers: reading_v1.json, later patients_v1.json
   evals/run_eval.py  runs an eval level and prints and saves the scores
   evals/runs/        one saved result file per eval run
