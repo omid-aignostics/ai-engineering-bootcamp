@@ -33,6 +33,8 @@ API_URL = (os.environ.get("TRIALS_API_URL") or "http://127.0.0.1:8000").rstrip("
 HEADERS = {"X-API-Key": os.environ.get("API_ACCESS_KEY", "")}
 TIMEOUT = 90  # The free Render server can take about a minute to wake up.
 QUESTIONS = ("age_band", "sex", "city", "travel")  # Also the widget keys in session_state.
+SUMMARY_CHARS = 54  # Table column widths, in characters (about 7 pixels each at the table's font size).
+FACET_CHARS = 24  # Wide enough for every fixed value ("HR+ oder Triple-negativ"), so those are never cut.
 
 state = st.session_state
 state.setdefault("lang", "de")  # German first; English is one click away (top right).
@@ -197,6 +199,14 @@ def facet_texts(trial: dict) -> tuple[str, str, str]:
     return cancer_type, t(f"stage_{f['stage']}"), t(f"prior_{f['prior']}")
 
 
+def clip(text: str, max_chars: int) -> str:
+    """Shorten to fit a table column, at a word boundary, ending in an ellipsis. Full text is in the pop-up."""
+    if len(text) <= max_chars:
+        return text
+    cut = text[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return cut + "…"
+
+
 def line(trial: dict) -> str:
     """The one-line table description in the page language; else the full summary; else the title."""
     return trial.get(f"line_{state.lang}") or summary(trial)
@@ -218,7 +228,7 @@ if "pending_load" in state:
 
 # Calm, professional look. Order: trust first, then results at once, then the next step.
 st.html("""<style>
-  [data-testid="stMainBlockContainer"] { max-width: 1040px; padding-top: 5.5rem; }
+  [data-testid="stMainBlockContainer"] { max-width: 1200px; padding-top: 5.5rem; }
   [data-testid="stDecoration"], [data-testid="stHeader"] { display: none; }
   .st-key-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #FFFFFF;
                    border-bottom: 1px solid #E3E9E7; padding: 0.75rem 2rem; box-shadow: 0 1px 6px rgba(31,45,42,0.05); }
@@ -356,9 +366,9 @@ else:
     show_distance = current["city"] is not None
     table = pd.DataFrame([{
         t("col_number"): x.get("number"),
-        t("col_summary"): line(x),
+        t("col_summary"): clip(line(x), SUMMARY_CHARS),
         t("col_type"): t("treatment_short") if x["study_type"] == "INTERVENTIONAL" else t("observational_short"),
-        **dict(zip([t("col_ctype"), t("col_stage"), t("col_prior")], facet_texts(x))),
+        **dict(zip([t("col_ctype"), t("col_stage"), t("col_prior")], (clip(v, FACET_CHARS) for v in facet_texts(x)))),
         t("col_distance"): x["nearest_site"]["distance_km"],
     } for x in trials])
     colours = {t("treatment_short"): "background-color: #E3F2EC; color: #1E6B57; font-weight: 600",
@@ -378,13 +388,14 @@ else:
         row_height=42,
         height=min(42 * len(table) + 42, 640),
         column_order=columns,
-        column_config={
-            t("col_number"): st.column_config.NumberColumn(format="%d", width="small"),
-            t("col_summary"): st.column_config.TextColumn(width="large"),
-            t("col_ctype"): st.column_config.TextColumn(help=t("type_help")),
-            t("col_stage"): st.column_config.TextColumn(help=t("stage_help")),
-            t("col_prior"): st.column_config.TextColumn(help=t("prior_help")),
-            t("col_distance"): st.column_config.NumberColumn(format="%d km", help=t("distance_help")),
+        column_config={  # Fixed widths in pixels; texts are clipped to fit them (clip()).
+            t("col_number"): st.column_config.NumberColumn(format="%d", width=55),
+            t("col_summary"): st.column_config.TextColumn(width=SUMMARY_CHARS * 7),
+            t("col_type"): st.column_config.TextColumn(width=165),
+            t("col_ctype"): st.column_config.TextColumn(help=t("type_help"), width=FACET_CHARS * 7),
+            t("col_stage"): st.column_config.TextColumn(help=t("stage_help"), width=FACET_CHARS * 7),
+            t("col_prior"): st.column_config.TextColumn(help=t("prior_help"), width=FACET_CHARS * 7),
+            t("col_distance"): st.column_config.NumberColumn(format="%d km", help=t("distance_help"), width=95),
         },
     )
     cells = picked.selection.cells
