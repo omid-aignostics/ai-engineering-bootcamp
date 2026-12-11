@@ -14,6 +14,7 @@ Writing rules for every text (PLAN.md, texts.py): short sentences, everyday word
 """
 
 import base64
+from html import escape
 import os
 from datetime import date, datetime
 from pathlib import Path
@@ -86,6 +87,19 @@ def search(age_band: str | None, sex: str | None, city: str | None, travel: str 
                                     "city": city, "travel": travel})
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def site_map_png(facility: str, zip_code: str, city: str, country: str) -> tuple[bytes, bool] | None:
+    """The hospital's small map, drawn by our server from OpenStreetMap (the browser never contacts a map provider)."""
+    try:
+        response = httpx.get(f"{API_URL}/site-map", headers=HEADERS, timeout=TIMEOUT,
+                             params={"facility": facility, "zip": zip_code, "city": city, "country": country})
+    except httpx.HTTPError:
+        return None
+    if response.status_code != 200:
+        return None
+    return response.content, response.headers.get("X-Map-Precise") == "1"
+
+
 def answers() -> dict:
     """The four search criteria; any of them may be None (= no filter on it)."""
     return {q: state.get(q) for q in QUESTIONS}
@@ -156,63 +170,78 @@ def summary(trial: dict) -> str:
     return trial.get("summary") or trial["title"]
 
 
-def who_lines(trial: dict) -> list[str]:
-    """Who the trial is for, in plain words: age, sex, and the three medical points."""
+def fact_rows(trial: dict) -> list[tuple[str, str, str]]:
+    """(label, value, style) for the fact sheet: one fact per line, restrictions bold, no restriction grey."""
     lo, hi = age_in_years(trial.get("minimum_age")), age_in_years(trial.get("maximum_age"))
     if hi and hi >= 99:  # Some registries enter 99 or 100 for "no upper limit".
         hi = None
-    if lo and hi:
-        age = t("who_age_range", lo=f"{lo:.0f}", hi=f"{hi:.0f}")
-    elif lo:
-        age = t("who_age_from", lo=f"{lo:.0f}")
-    else:
-        age = t("who_age_any")
-    lines = [age, t(f"who_sex_{trial.get('sex', 'ALL')}")]
-    ctype, stage, prior = facet_texts(trial)
-    if ctype:
-        lines += [f"{t('col_ctype')}: {ctype}", f"{t('col_stage')}: {stage}", f"{t('col_prior')}: {prior}"]
-    return lines
+    age = (t("who_age_range", lo=f"{lo:.0f}", hi=f"{hi:.0f}") if lo and hi
+           else t("who_age_from", lo=f"{lo:.0f}") if lo else t("who_age_any"))
+    sex = trial.get("sex", "ALL")
+    new = trial["study_type"] == "INTERVENTIONAL"
+    rows = [(t("f_treatment"), t("treatment_short") if new else t("observational_short"), "badge new" if new else "badge same"),
+            (t("f_age"), age, ""),
+            (t("f_sex"), t(f"who_sex_{sex}"), "restricted" if sex != "ALL" else "")]
+    open_values = {t("type_all"), t("stage_any"), t("prior_any")}
+    for label, value in zip([t("col_ctype"), t("col_stage"), t("col_prior")], facet_texts(trial)):
+        if value:
+            rows.append((label, value, "open" if value in open_values else "restricted"))
+    if trial.get("start_date") or trial.get("end_date"):
+        rows.append((t("f_time"), t("time_value", start=month_year(trial.get("start_date") or ""),
+                                    end=month_year(trial.get("end_date") or "")), ""))
+    return rows
+
+
+def fact_sheet_html(rows: list[tuple[str, str, str]]) -> str:
+    """The fact sheet as HTML. Every text is escaped: it comes from the registry or from an AI."""
+    cells = []
+    for label, value, style in rows:
+        shown = f'<span class="{style}">{escape(value)}</span>' if style.startswith("badge") else escape(value)
+        cells.append(f'<span class="k">{escape(label)}</span>'
+                     f'<span class="v {"" if style.startswith("badge") else style}">{shown}</span>')
+    return '<div class="facts">' + "".join(cells) + "</div>"
 
 
 def trial_details(trial: dict) -> None:
-    """The pop-up for one row, in this order: what it does, who it is for, when, where."""
+    """The pop-up for one row (its title is the trial number): what it does and offers, the facts at a
+    glance, and beside them the map and address."""
     site = trial["nearest_site"]
-    if trial.get("number"):
-        st.subheader(t("study_n", n=trial["number"]))
-
-    st.markdown(f"**{t('m_what')}**")
-    st.write(summary(trial))
-    st.caption(t("treatment_study") if trial["study_type"] == "INTERVENTIONAL" else t("observational_study"))
-
-    st.markdown(f"**{t('m_who')}**")
-    st.markdown("\n".join(f"- {x}" for x in who_lines(trial)))
+    text_col, place_col = st.columns([3, 2], gap="medium")
+    with text_col:
+        st.markdown(f"**{t('m_what')}**  \n{summary(trial)}")
+        gains = [g.get(state.lang) or g.get("en") for g in (trial.get("gains") or [])]
+        if gains:
+            st.markdown(f"**{t('m_gains')}**\n" + "\n".join(f"- {g}" for g in gains))
+        st.html(fact_sheet_html(fact_rows(trial)))
+    with place_col:
+        shown = site_map_png(site["facility"], site.get("zip", ""), site["city"], site["country"])
+        if shown:  # Click the map to open Google Maps; the image itself comes from our server.
+            png, precise = shown
+            image = "data:image/png;base64," + base64.b64encode(png).decode()
+            label = t("map_help") if precise else t("map_area_help")
+            st.html(f'<a href="{escape(site.get("maps_url", ""))}" target="_blank" rel="noopener" title="{escape(label)}">'
+                    f'<img src="{image}" alt="{escape(t("m_where"))}" style="width:100%;max-width:300px;display:block;'
+                    f'margin:0 auto;border-radius:0.75rem;border:1px solid #E3E9E7"></a>')
+        place = where(site)
+        if site["distance_km"] is not None:
+            place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
+        st.caption(place)
+        st.link_button(t("official_page"), trial["url"], type="primary", width="stretch")
+    note = []
+    if trial.get("gains"):
+        note.append(t("gains_note"))
     if trial.get("facets"):
-        st.caption(t("who_note"))
+        note.append(t("who_note"))
+    note += [t("official_title", title=trial["title"]),
+             t("registry_nr", nct=trial["nct_id"]) + " · " + t("details_line", nct=trial["nct_id"],
+             date=month_year(trial["last_updated"])).split(" · ", 1)[1], t("ask_team")]
+    st.caption(" ".join(note))
 
-    st.markdown(f"**{t('m_when')}**")
-    when = []
-    if trial.get("start_date"):
-        when.append(t("started", date=month_year(trial["start_date"])))
-    if trial.get("end_date"):
-        when.append(t("ends" if trial.get("end_estimated", True) else "ended", date=month_year(trial["end_date"])))
-    st.write(" · ".join(when) or "–")
 
-    st.markdown(f"**{t('m_where')}**")
-    place = where(site)
-    if site["distance_km"] is not None:
-        place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
-    st.write(place)
-    page_col, map_col = st.columns(2)
-    page_col.link_button(t("official_page"), trial["url"], type="primary", width="stretch")
-    if site.get("maps_url"):  # Older servers do not send it yet.
-        map_col.link_button(t("map") if named(site) else t("map_area"), site["maps_url"], width="stretch",
-                            help=t("map_help") if named(site) else t("map_area_help"))
-
-    st.divider()
-    st.caption(t("official_title", title=trial["title"]))
-    st.caption(t("registry_nr", nct=trial["nct_id"]) + " · " + t("details_line", nct=trial["nct_id"],
-               date=month_year(trial["last_updated"])).split(" · ", 1)[1] + (t("by_ai") if trial.get("summary") else ""))
-    st.caption(t("ask_team"))
+def open_trial(trial: dict) -> None:
+    """Open the pop-up; its title is the trial's number ("Studie 152"), not a generic word."""
+    title = t("study_n", n=trial["number"]) if trial.get("number") else t("details")
+    st.dialog(title, width="large")(trial_details)(trial)
 
 
 def what_is_a_trial() -> None:
@@ -268,6 +297,18 @@ st.html("""<style>
   .st-key-filters [data-testid="stButtonGroup"] button { min-height: 2.5rem; }  /* Same height as the dropdowns. */
   .st-key-nextstep { background: #FBF3EE; border-radius: 1rem; padding: 1.25rem 1.5rem; }
   [data-testid="stImage"] img { border-radius: 0.75rem; }
+  [data-testid="stDialog"] [data-testid="stVerticalBlock"] { gap: 0.5rem; }
+  [data-testid="stDialog"] h3 { padding-top: 0; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0.25rem 0 0.5rem;
+           font-size: 0.95rem; }
+  .facts .k { color: #6B7B77; }
+  .facts .v { color: #1F2D2A; }
+  .facts .v.restricted { font-weight: 600; }
+  .facts .v.open { color: #7A8A86; }
+  .facts .badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; font-weight: 600;
+                  font-size: 0.85rem; }
+  .facts .badge.new { background: #E3F2EC; color: #1E6B57; }
+  .facts .badge.same { background: #E6EEF8; color: #2B5A8C; }
   .brand { display: flex; align-items: center; gap: 0.85rem; }
   .brand img { width: 2.75rem; height: 2.75rem; flex: none; }
   .brand .name { font-size: 1.4rem; font-weight: 700; color: #1F2D2A; line-height: 1.15; letter-spacing: -0.01em; }
@@ -284,6 +325,11 @@ with st.container(key="topbar"):
                                label_visibility="collapsed", width="stretch")
 
 # --- Trust first: who it is for, where the data comes from, what is never asked --------------
+
+def remember_jump() -> None:
+    """Callback when Enter is pressed in the number field: keep the request, empty the field."""
+    state.jump_request, state["jump_input"] = state.get("jump_input", "").strip(), ""
+
 
 trust_col, explain_col, saved_col = st.columns([4, 1.4, 1.3], vertical_alignment="center")
 trust_col.caption(f"{t('who')} {t('trust_plain')}")
@@ -351,7 +397,9 @@ with st.container(key="filters"), st.expander(t("narrow"), expanded=True, icon="
                          index=None, placeholder=t("choose_distance") if state.get("city") else t("city_first"),
                          key="travel", help=t("travel_help"), disabled=not state.get("city"))
     st.caption(t("medical_label"))
-    type_col, stage_col, prior_col, _, _ = st.columns([1.1, 1.1, 1, 1.2, 1.4], vertical_alignment="bottom")
+    type_col, stage_col, prior_col, _, jump_col = st.columns([1.1, 1.1, 1, 1.2, 1.4], vertical_alignment="bottom")
+    jump_col.text_input(t("jump_label"), key="jump_input", placeholder=t("jump"), on_change=remember_jump,
+                        icon=":material/search:", help=t("jump_help"))
     type_col.selectbox(t("col_ctype"), ["hr", "her2", "tnbc"], format_func=counted("f_type"), index=None,
                        placeholder=t("f_any"), key="f_type", help=t("type_help"))
     stage_col.selectbox(t("col_stage"), ["early", "advanced"], format_func=counted("f_stage"), index=None,
@@ -429,6 +477,20 @@ if "flash" in state:
 
 # --- Results, at once: all open trials, narrowed by whatever was chosen --------------------------
 
+# Jump to a trial by its number (or registry number), even when the current filters hide it.
+if state.get("jump_request"):
+    wanted = state.pop("jump_request").upper().removeprefix("STUDIE").removeprefix("TRIAL").strip(" .:#")
+    try:
+        everything = search(None, None, None, None)["trials"]  # All open trials, cached.
+    except ApiProblem as problem:
+        everything = []
+        st.error(str(problem))
+    hit = next((x for x in everything if str(x.get("number")) == wanted or x["nct_id"] == wanted), None)
+    if hit:
+        open_trial(hit)
+    elif wanted:
+        st.warning(t("jump_not_found", n=wanted))
+
 total, trials = found["total_found"], base_trials
 if any(chosen_now.values()):
     trials = [x for x in base_trials if passes(x, chosen_now)]
@@ -476,7 +538,7 @@ else:
            "help": t("distance_help")}] if show_distance else [])
     opened = trial_table(columns, rows, key="trial-table")
     if opened:  # A row was clicked or chosen with Enter: open its pop-up once.
-        st.dialog(t("details"), width="large")(trial_details)(next(x for x in trials if x["nct_id"] == opened))
+        open_trial(next(x for x in trials if x["nct_id"] == opened))
 
     notes = [t("table_note"), t("facets_note")]
     if total > len(found["trials"]):

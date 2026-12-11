@@ -54,6 +54,8 @@ def init_db() -> None:
         # Added 2026-12-11: one-line table descriptions, at most 70 characters (short_lines.py).
         conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS line_de TEXT")
         conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS line_en TEXT")
+        # Added 2026-12-12: what taking part concretely offers, with quotes (gains.py).
+        conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS gains JSONB")
 
 
 def lookup(studies: list[dict]) -> dict[str, dict]:
@@ -69,7 +71,7 @@ def lookup(studies: list[dict]) -> dict[str, dict]:
     try:
         with profiles.pooled() as conn:
             rows = conn.execute(
-                "SELECT nct_id, last_update, answers, summary, summary_de, line_de, line_en, problems FROM trial_reads"
+                "SELECT nct_id, last_update, answers, summary, summary_de, line_de, line_en, gains, problems FROM trial_reads"
                 " WHERE nct_id = ANY(%s) AND prompt_version = %s",
                 (missing, reader.PROMPT_VERSION),
             ).fetchall()
@@ -104,6 +106,15 @@ def save_lines(lines: dict[str, dict[str, str]]) -> None:
         for nct_id, line in lines.items():
             conn.execute("UPDATE trial_reads SET line_de = %s, line_en = %s WHERE nct_id = %s AND prompt_version = %s",
                          (line["de"], line["en"], nct_id, reader.PROMPT_VERSION))
+
+
+def save_gains(nct_id: str, items: list[dict]) -> None:
+    """Store what taking part offers (gains.py) for the reading of the current prompt version."""
+    import reader  # noqa: PLC0415
+
+    with profiles.connect() as conn:
+        conn.execute("UPDATE trial_reads SET gains = %s WHERE nct_id = %s AND prompt_version = %s",
+                     (json.dumps(items), nct_id, reader.PROMPT_VERSION))
 
 
 def save_german(translations: dict[str, str]) -> None:

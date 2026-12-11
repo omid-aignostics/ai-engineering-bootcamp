@@ -34,12 +34,13 @@ from typing import Literal
 import httpx
 import psycopg
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request, Security
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
 import facets
 import profiles
+import site_map
 import trial_numbers
 import trial_reads
 import trials
@@ -153,6 +154,7 @@ class TrialOut(BaseModel):
     line_de: str | None  # One-line description for the table, at most 70 characters (short_lines.py).
     line_en: str | None  # The same in English.
     facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
+    gains: list[dict] | None  # What taking part offers, per the trial text: [{"de", "en", "quote"}] (gains.py).
     sex: str  # Registry field: "ALL", "FEMALE" or "MALE".
     start_date: str | None  # Registry: when the trial started (YYYY-MM or YYYY-MM-DD).
     end_date: str | None  # Registry: when it is planned to end (completion date).
@@ -240,6 +242,7 @@ def search(body: SearchRequest) -> SearchResponse:
                          line_de=reads.get(h.nct_id, {}).get("line_de"),
                          line_en=reads.get(h.nct_id, {}).get("line_en"),
                          facets=facets.facets(reads[h.nct_id]["answers"]) if h.nct_id in reads else None,
+                         gains=reads.get(h.nct_id, {}).get("gains"),
                          sex=h.study.get("eligibilityModule", {}).get("sex", "ALL"),
                          start_date=h.study.get("statusModule", {}).get("startDateStruct", {}).get("date"),
                          end_date=h.study.get("statusModule", {}).get("completionDateStruct", {}).get("date"),
@@ -326,3 +329,29 @@ def delete_profile(body: CodeRequest, request: Request) -> dict:
         wrong_tries.record(address)
         raise HTTPException(status_code=404, detail="No saved search found for this code. Check the four words.")
     return {"deleted": True}
+
+
+# ---------------------------------------------------------------------------
+# 5. Small map of a trial hospital (site_map.py)
+# ---------------------------------------------------------------------------
+
+
+@app.get("/site-map", dependencies=[Depends(require_api_key)],
+         responses={200: {"content": {"image/png": {}}}, 502: {"description": "The map could not be made"}})
+def site_map_image(facility: str, city: str, zip: str = "", country: str = "Germany",
+                   overview: bool = True) -> Response:
+    """A PNG map drawn here from OpenStreetMap, so the visitor's browser never contacts a map provider.
+
+    overview=true (default): Germany with a dot on the hospital's city. overview=false: the street map
+    around the hospital. Header X-Map-Precise: 1 = the hospital itself, 0 = its postcode area or city."""
+    try:
+        if overview:
+            png, precise = site_map.overview(city, country, zip), False
+            return Response(content=png, media_type="image/png",
+                            headers={"X-Map-Precise": "0", "Cache-Control": "private, max-age=86400"})
+        lat, lon, precise = site_map.locate(facility, zip, city, country)
+        png = site_map.render(lat, lon, zoom=15 if precise else 13)
+    except (httpx.HTTPError, OSError):
+        raise HTTPException(status_code=502, detail="The map could not be made right now.")
+    return Response(content=png, media_type="image/png",
+                    headers={"X-Map-Precise": "1" if precise else "0", "Cache-Control": "private, max-age=86400"})
