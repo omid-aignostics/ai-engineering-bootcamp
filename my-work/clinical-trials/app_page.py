@@ -20,13 +20,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
-import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
 from facets import matches
-from trials import age_band_fits, sex_fits
+from trials import age_band_fits, age_in_years, sex_fits
 from texts import CITY_NAMES_DE, LANGUAGES, MONTHS_DE, TEXTS
+from trial_table import trial_table
 
 # API_ACCESS_KEY must be the same value as on the server this page talks to.
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -34,8 +34,6 @@ API_URL = (os.environ.get("TRIALS_API_URL") or "http://127.0.0.1:8000").rstrip("
 HEADERS = {"X-API-Key": os.environ.get("API_ACCESS_KEY", "")}
 TIMEOUT = 90  # The free Render server can take about a minute to wake up.
 QUESTIONS = ("age_band", "sex", "city", "travel")  # Also the widget keys in session_state.
-SUMMARY_CHARS = 54  # Table column widths, in characters (about 7 pixels each at the table's font size).
-FACET_CHARS = 24  # Wide enough for every fixed value ("HR+ oder Triple-negativ"), so those are never cut.
 
 state = st.session_state
 state.setdefault("lang", "de")  # German first; English is one click away (top right).
@@ -105,8 +103,9 @@ def fill_answers(saved: dict) -> None:
 
 
 def month_year(iso_date: str) -> str:
+    """'2014-06' or '2014-06-15' -> 'Juni 2014' / 'June 2014'. The registry sometimes gives no day."""
     try:
-        day = date.fromisoformat(iso_date)
+        day = date.fromisoformat(iso_date if len(iso_date or "") > 7 else f"{iso_date}-01")
     except ValueError:
         return iso_date or "?"
     return f"{MONTHS_DE[day.month - 1]} {day.year}" if state.lang == "de" else day.strftime("%B %Y")
@@ -157,22 +156,59 @@ def summary(trial: dict) -> str:
     return trial.get("summary") or trial["title"]
 
 
+def who_lines(trial: dict) -> list[str]:
+    """Who the trial is for, in plain words: age, sex, and the three medical points."""
+    lo, hi = age_in_years(trial.get("minimum_age")), age_in_years(trial.get("maximum_age"))
+    if hi and hi >= 99:  # Some registries enter 99 or 100 for "no upper limit".
+        hi = None
+    if lo and hi:
+        age = t("who_age_range", lo=f"{lo:.0f}", hi=f"{hi:.0f}")
+    elif lo:
+        age = t("who_age_from", lo=f"{lo:.0f}")
+    else:
+        age = t("who_age_any")
+    lines = [age, t(f"who_sex_{trial.get('sex', 'ALL')}")]
+    ctype, stage, prior = facet_texts(trial)
+    if ctype:
+        lines += [f"{t('col_ctype')}: {ctype}", f"{t('col_stage')}: {stage}", f"{t('col_prior')}: {prior}"]
+    return lines
+
+
 def trial_details(trial: dict) -> None:
-    """The pop-up for one table row: number, full summary, where, links, and the exact registry facts."""
+    """The pop-up for one row, in this order: what it does, who it is for, when, where."""
     site = trial["nearest_site"]
     if trial.get("number"):
         st.subheader(t("study_n", n=trial["number"]))
-    st.markdown(f"**{summary(trial)}**")
-    st.write(t("treatment_study") if trial["study_type"] == "INTERVENTIONAL" else t("observational_study"))
+
+    st.markdown(f"**{t('m_what')}**")
+    st.write(summary(trial))
+    st.caption(t("treatment_study") if trial["study_type"] == "INTERVENTIONAL" else t("observational_study"))
+
+    st.markdown(f"**{t('m_who')}**")
+    st.markdown("\n".join(f"- {x}" for x in who_lines(trial)))
+    if trial.get("facets"):
+        st.caption(t("who_note"))
+
+    st.markdown(f"**{t('m_when')}**")
+    when = []
+    if trial.get("start_date"):
+        when.append(t("started", date=month_year(trial["start_date"])))
+    if trial.get("end_date"):
+        when.append(t("ends" if trial.get("end_estimated", True) else "ended", date=month_year(trial["end_date"])))
+    st.write(" · ".join(when) or "–")
+
+    st.markdown(f"**{t('m_where')}**")
     place = where(site)
     if site["distance_km"] is not None:
         place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
-    st.caption(place)
+    st.write(place)
     page_col, map_col = st.columns(2)
     page_col.link_button(t("official_page"), trial["url"], type="primary", width="stretch")
     if site.get("maps_url"):  # Older servers do not send it yet.
         map_col.link_button(t("map") if named(site) else t("map_area"), site["maps_url"], width="stretch",
                             help=t("map_help") if named(site) else t("map_area_help"))
+
+    st.divider()
     st.caption(t("official_title", title=trial["title"]))
     st.caption(t("registry_nr", nct=trial["nct_id"]) + " · " + t("details_line", nct=trial["nct_id"],
                date=month_year(trial["last_updated"])).split(" · ", 1)[1] + (t("by_ai") if trial.get("summary") else ""))
@@ -198,14 +234,6 @@ def facet_texts(trial: dict) -> tuple[str, str, str]:
         names = [t(f"t_{x}") for x in f["type"]]
         cancer_type = t("type_only", types=names[0]) if len(names) == 1 else t("type_or").join(names)
     return cancer_type, t(f"stage_{f['stage']}"), t(f"prior_{f['prior']}")
-
-
-def clip(text: str, max_chars: int) -> str:
-    """Shorten to fit a table column, at a word boundary, ending in an ellipsis. Full text is in the pop-up."""
-    if len(text) <= max_chars:
-        return text
-    cut = text[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
-    return cut + "…"
 
 
 def line(trial: dict) -> str:
@@ -419,44 +447,36 @@ else:
     st.caption(" · ".join(x for x in [order, when] if x))
 
     show_distance = current["city"] is not None
-    table = pd.DataFrame([{
-        t("col_number"): x.get("number"),
-        t("col_summary"): clip(line(x), SUMMARY_CHARS),
-        t("col_type"): t("treatment_short") if x["study_type"] == "INTERVENTIONAL" else t("observational_short"),
-        **dict(zip([t("col_ctype"), t("col_stage"), t("col_prior")], (clip(v, FACET_CHARS) for v in facet_texts(x)))),
-        t("col_distance"): x["nearest_site"]["distance_km"],
-    } for x in trials])
-    colours = {t("treatment_short"): "background-color: #E3F2EC; color: #1E6B57; font-weight: 600",
-               t("observational_short"): "background-color: #E6EEF8; color: #2B5A8C; font-weight: 600"}
     open_values = {t("type_all"), t("stage_any"), t("prior_any")}  # No restriction: shown quieter.
-    medical_cols = [t("col_ctype"), t("col_stage"), t("col_prior")]
-    styled = (table.style.map(lambda v: colours.get(v, ""), subset=[t("col_type")])
-              .map(lambda v: "color: #7A8A86" if v in open_values else "font-weight: 600", subset=medical_cols))
-    columns = ([t("col_number")] if table[t("col_number")].notna().any() else []) \
-        + [t("col_summary"), t("col_type"), *medical_cols] + ([t("col_distance")] if show_distance else [])
-    picked = st.dataframe(
-        styled,
-        key=f"table-{state.get('table_version', 0)}-{state.lang}-{'-'.join(str(v) for v in (*current.values(), *medical))}",
-        on_select="rerun",
-        selection_mode=["multi-row", "single-cell"],  # A click on any cell opens the pop-up; checkboxes: later.
-        hide_index=True,
-        row_height=42,
-        height=min(42 * len(table) + 42, 640),
-        column_order=columns,
-        column_config={  # Fixed widths in pixels; texts are clipped to fit them (clip()).
-            t("col_number"): st.column_config.NumberColumn(format="%d", width=55),
-            t("col_summary"): st.column_config.TextColumn(width=SUMMARY_CHARS * 7),
-            t("col_type"): st.column_config.TextColumn(width=165),
-            t("col_ctype"): st.column_config.TextColumn(help=t("type_help"), width=FACET_CHARS * 7),
-            t("col_stage"): st.column_config.TextColumn(help=t("stage_help"), width=FACET_CHARS * 7),
-            t("col_prior"): st.column_config.TextColumn(help=t("prior_help"), width=FACET_CHARS * 7),
-            t("col_distance"): st.column_config.NumberColumn(format="%d km", help=t("distance_help"), width=95),
-        },
-    )
-    cells = picked.selection.cells
-    if cells:  # [(row position, column name)]: open the pop-up for that row.
-        state.table_version = state.get("table_version", 0) + 1  # Clears the click, so the same row opens again.
-        st.dialog(t("details"), width="large")(trial_details)(trials[cells[0][0]])
+
+    def medical_cell(text: str) -> dict:
+        return {"text": text, "style": "open" if text in open_values else ("restricted" if text else "")}
+
+    rows = []
+    for x in trials:
+        ctype, stage, prior = facet_texts(x)
+        new_treatment = x["study_type"] == "INTERVENTIONAL"
+        rows.append({
+            "id": x["nct_id"],
+            "number": x.get("number"),
+            "summary": line(x),
+            "treatment": {"text": t("treatment_short") if new_treatment else t("observational_short"),
+                          "style": "new" if new_treatment else "same"},
+            "ctype": medical_cell(ctype), "stage": medical_cell(stage), "prior": medical_cell(prior),
+            "distance": x["nearest_site"]["distance_km"],
+        })
+    columns = ([{"key": "number", "label": t("col_number"), "width": "4.2rem", "kind": "num"}]
+               if any(r["number"] for r in rows) else []) + [
+        {"key": "summary", "label": t("col_summary")},
+        {"key": "treatment", "label": t("col_type"), "width": "12.5rem", "kind": "badge"},
+        {"key": "ctype", "label": t("col_ctype"), "width": "11.5rem", "help": t("type_help")},
+        {"key": "stage", "label": t("col_stage"), "width": "10.5rem", "help": t("stage_help")},
+        {"key": "prior", "label": t("col_prior"), "width": "11rem", "help": t("prior_help")},
+    ] + ([{"key": "distance", "label": t("col_distance"), "width": "6.5rem", "kind": "num", "suffix": " km",
+           "help": t("distance_help")}] if show_distance else [])
+    opened = trial_table(columns, rows, key="trial-table")
+    if opened:  # A row was clicked or chosen with Enter: open its pop-up once.
+        st.dialog(t("details"), width="large")(trial_details)(next(x for x in trials if x["nct_id"] == opened))
 
     notes = [t("table_note"), t("facets_note")]
     if total > len(found["trials"]):

@@ -154,6 +154,9 @@ class TrialOut(BaseModel):
     line_en: str | None  # The same in English.
     facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
     sex: str  # Registry field: "ALL", "FEMALE" or "MALE".
+    start_date: str | None  # Registry: when the trial started (YYYY-MM or YYYY-MM-DD).
+    end_date: str | None  # Registry: when it is planned to end (completion date).
+    end_estimated: bool  # True when the end date is an estimate (almost always for open trials).
     minimum_age: str | None  # Registry fields, e.g. "18 Years"; None = no limit.
     maximum_age: str | None
     number: int | None  # Fixed short number, e.g. 104 for "Studie 104" (trial_numbers.py); None without a database.
@@ -238,6 +241,10 @@ def search(body: SearchRequest) -> SearchResponse:
                          line_en=reads.get(h.nct_id, {}).get("line_en"),
                          facets=facets.facets(reads[h.nct_id]["answers"]) if h.nct_id in reads else None,
                          sex=h.study.get("eligibilityModule", {}).get("sex", "ALL"),
+                         start_date=h.study.get("statusModule", {}).get("startDateStruct", {}).get("date"),
+                         end_date=h.study.get("statusModule", {}).get("completionDateStruct", {}).get("date"),
+                         end_estimated=h.study.get("statusModule", {}).get("completionDateStruct", {}).get("type")
+                         != "ACTUAL",
                          minimum_age=h.study.get("eligibilityModule", {}).get("minimumAge"),
                          maximum_age=h.study.get("eligibilityModule", {}).get("maximumAge"),
                          number=numbers.get(h.nct_id)) for h in kept],
