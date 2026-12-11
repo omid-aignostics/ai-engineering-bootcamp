@@ -39,6 +39,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
 import profiles
+import trial_numbers
 import trial_reads
 import trials
 
@@ -58,6 +59,7 @@ async def lifespan(_: FastAPI):
     try:
         profiles.init_db()
         trial_reads.init_db()
+        trial_numbers.init_db()
     except (profiles.NotConfigured, psycopg.Error) as error:
         # Only the error type: the message could contain the database address.
         log.warning("Saved searches and trial summaries are off: %s", type(error).__name__)
@@ -147,6 +149,9 @@ class TrialOut(BaseModel):
     nearest_site: SiteOut
     summary: str | None  # One plain sentence written by Claude from the trial text; None = not read yet.
     summary_de: str | None  # The same sentence in German (translate.py); None = not translated yet.
+    line_de: str | None  # One-line description for the table, at most 70 characters (short_lines.py).
+    line_en: str | None  # The same in English.
+    number: int | None  # Fixed short number, e.g. 104 for "Studie 104" (trial_numbers.py); None without a database.
 
 
 class SearchResponse(BaseModel):
@@ -216,13 +221,17 @@ def search(body: SearchRequest) -> SearchResponse:
         return reads.get(nct_id, {}).get("answers", {}).get("q0", {}).get("answer") == "ruled_out"
 
     kept = [h for h in hits if not not_breast(h.nct_id)]
+    numbers = trial_numbers.numbers_for([h.nct_id for h in kept])
     return SearchResponse(
         total_found=total - (len(hits) - len(kept)),
         travel_km=trials.TRAVEL_KM[body.travel] if body.city and body.travel else None,
         trials=[TrialOut(nct_id=h.nct_id, title=h.title, study_type=h.study_type, last_updated=h.last_updated,
                          url=h.url, nearest_site=SiteOut(**vars(h.nearest_site)),
                          summary=reads.get(h.nct_id, {}).get("summary"),
-                         summary_de=reads.get(h.nct_id, {}).get("summary_de")) for h in kept],
+                         summary_de=reads.get(h.nct_id, {}).get("summary_de"),
+                         line_de=reads.get(h.nct_id, {}).get("line_de"),
+                         line_en=reads.get(h.nct_id, {}).get("line_en"),
+                         number=numbers.get(h.nct_id)) for h in kept],
         not_breast_cancer_hidden=len(hits) - len(kept),
         not_read_yet=sum(h.nct_id not in reads for h in kept),
         fetched_at=trials.last_fetched.isoformat(timespec="seconds") if trials.last_fetched else None,

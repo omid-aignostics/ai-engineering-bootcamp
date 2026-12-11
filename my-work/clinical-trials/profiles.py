@@ -15,6 +15,7 @@ attacker using 1,000 internet addresses, 3 words give about a 1 in 5 chance per 
 opening someone's search; 4 words about 1 in 40,000.
 """
 
+import atexit
 import hashlib
 import hmac
 import os
@@ -26,6 +27,7 @@ from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -101,6 +103,30 @@ def connect() -> psycopg.Connection:
     if not url:
         raise NotConfigured("DATABASE_URL is not set on the server.")
     return psycopg.connect(url, row_factory=dict_row, connect_timeout=10)
+
+
+_pools: dict[str, ConnectionPool] = {}
+
+
+@atexit.register
+def _close_pools() -> None:
+    for pool in _pools.values():
+        pool.close()
+
+
+def pooled():
+    """A reused connection for the frequent lookups during a search (`with profiles.pooled() as conn:`).
+
+    Opening a fresh connection to the database takes about a second from far away; a pool keeps a few
+    open and hands them out again. Commits when the block ends without an error.
+    """
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise NotConfigured("DATABASE_URL is not set on the server.")
+    if url not in _pools:
+        _pools[url] = ConnectionPool(url, min_size=1, max_size=4, open=True, timeout=15,
+                                     kwargs={"row_factory": dict_row, "connect_timeout": 10})
+    return _pools[url].connection()
 
 
 def init_db() -> None:

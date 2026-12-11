@@ -191,3 +191,24 @@ def test_endpoints_round_trip(db) -> None:
     assert client.post("/profiles/load", json={"code": code}, headers=KEY).json() == ANSWERS
     assert client.post("/profiles/delete", json={"code": code}, headers=KEY).json() == {"deleted": True}
     assert client.post("/profiles/load", json={"code": code}, headers=KEY).status_code == 404
+
+
+# --- fixed trial numbers (trial_numbers.py) -------------------------------------------------
+
+import trial_numbers  # noqa: E402
+
+
+def test_no_database_means_no_numbers() -> None:
+    assert trial_numbers.numbers_for(["NCT00000001"]) == {}
+
+
+@needs_db
+def test_numbers_are_fixed_and_new_trials_get_the_next_ones(db) -> None:
+    trial_numbers.init_db()
+    with profiles.connect() as conn:
+        conn.execute("TRUNCATE trial_numbers RESTART IDENTITY")
+    trial_numbers._remembered.clear()  # Numbers are remembered in memory; start fresh with the empty table.
+    first = trial_numbers.numbers_for(["NCT00000002", "NCT00000001"])
+    assert first == {"NCT00000001": 101, "NCT00000002": 102}  # In ID order, starting at 101.
+    later = trial_numbers.numbers_for(["NCT00000003", "NCT00000001"])
+    assert later == {"NCT00000001": 101, "NCT00000003": 103}  # Old numbers never change.

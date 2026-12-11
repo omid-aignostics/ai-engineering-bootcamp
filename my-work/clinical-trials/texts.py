@@ -15,7 +15,7 @@ TEXTS = {
     "en": {
         "page_title": "Clinical Trial Search",
         "name": "Clinical Trial Search",
-        "subtitle": "Open breast cancer trials nearby",
+        "subtitle": "Open cancer trials nearby",
         "trust": ":material/verified: Data from [ClinicalTrials.gov](https://clinicaltrials.gov), the public trial "
                  "registry of the US National Institutes of Health &nbsp;&nbsp; :material/lock: No name, no account "
                  "&nbsp;&nbsp; :material/volunteer_activism: Independent and free",
@@ -31,7 +31,7 @@ TEXTS = {
         "male": "Male",
         "city": "Nearest larger city",
         "city_help": "Germany only for now.",
-        "travel": "How far is regular travel possible?",
+        "travel": "Regular travel",
         "travel_help": "Many trials need regular visits, often every few weeks, for months. Pick a distance that is "
                        "manageable that often.",
         "choose": "Choose",
@@ -50,8 +50,8 @@ TEXTS = {
         "list_note": "Sorted by distance. The short descriptions are written by AI from each trial's official text. "
                      "Only the study team can say whether taking part is possible. Ask them too how often visits are "
                      "needed and whether travel costs are paid.",
-        "treatment_study": "Treatment study",
-        "observational_study": "Observational study",
+        "treatment_study": "A new treatment is being tested here.",
+        "observational_study": "The treatment stays as it is; the trial only collects information.",
         "in_city": "In the city",
         "km_away": "About {km} km away",
         "unnamed_site": "A study site (the registry does not name the hospital)",
@@ -93,21 +93,40 @@ TEXTS = {
         "server_down": "The trial server did not answer. Please try again in a minute.",
         "error": "Something went wrong (error {code}). Please try again.",
         "col_summary": "What the trial is about",
-        "col_type": "Type",
+        "col_type": "Treatment",
         "col_distance": "Distance",
         "col_place": "Place",
         "col_updated": "Updated",
-        "treatment_short": "Treatment",
-        "observational_short": "Observational",
+        "treatment_short": "New treatment",
+        "observational_short": "Treatment unchanged",
         "distance_help": "Straight-line distance from the chosen city to the nearest hospital taking part.",
         "click_row": "Click a row for details, the official page and a map.",
         "ask_team": "Ask the study team how often visits are needed and whether travel costs are paid.",
         "fetched": "Registry data checked {when}",
+        "who": "For people with cancer and their families.",
+        "narrow": "Narrow the search",
+        "cancer_type": "Cancer type",
+        "cancer_breast": "Breast cancer",
+        "cancer_help": "Breast cancer only for now. More cancer types will follow.",
+        "what_is": "What is a clinical trial?",
+        "what_is_text": "A carefully planned and closely supervised way of testing new treatments. Almost all of "
+                        "today's cancer treatments were developed this way.",
+        "what_is_points": "- **Checked and approved:** an independent ethics committee reviews every trial in "
+                          "advance; trials of medicines are also approved by a federal authority.\n"
+                          "- **Insured:** in trials of medicines, everyone taking part is covered by trial insurance.\n"
+                          "- **Well cared for:** in cancer treatment trials, participants usually receive at least the "
+                          "usual standard treatment.\n"
+                          "- **Your decision:** detailed information beforehand, a free choice, and you can leave at "
+                          "any time without disadvantages.",
+        "next_step": "Next step: talk it over with the care team",
+        "col_number": "No.",
+        "study_n": "Trial {n}",
+        "registry_nr": "Registry number {nct}",
         "lead": "**For people with breast cancer and their families.**",
         "gain_title": "What taking part in a trial can offer:",
         "gains": "- **New treatments**, often before they are widely available\n"
                  "- **More frequent check-ups**: changes are noticed earlier\n"
-                 "- **Experienced specialist centres** for breast cancer\n"
+                 "- **Experienced specialist centres**\n"
                  "- **Always voluntary**: leaving is possible at any time, without disadvantages",
         "sorted": "Sorted by distance",
         "all_ages": "All age groups",
@@ -118,8 +137,6 @@ TEXTS = {
         "save_needs_all": "To save the search, choose all four criteria.",
         "photo_credit": "Photo: Vitaly Gariev / Unsplash",
         "step1": "Search criteria",
-        "step1_note": "All optional: each one narrows the list. No name, no contact details; nothing is stored unless "
-                      "you save the search.",
         "open_saved": "Have a code? Open a saved search",
         "step2": "Open trials nearby",
         "step2_wait": "The trials appear here as soon as all four questions are answered.",
@@ -147,7 +164,7 @@ TEXTS = {
     "de": {
         "page_title": "Klinische Studien Suchmaschine",
         "name": "Klinische Studien Suchmaschine",
-        "subtitle": "Offene Brustkrebs-Studien in Ihrer Nähe",
+        "subtitle": "Offene Krebsstudien in Ihrer Nähe",
         "trust": ":material/verified: Daten aus [ClinicalTrials.gov](https://clinicaltrials.gov), dem öffentlichen "
                  "Studienregister der US-amerikanischen National Institutes of Health &nbsp;&nbsp; "
                  ":material/lock: Ohne Namen, ohne Konto &nbsp;&nbsp; :material/volunteer_activism: Unabhängig und kostenlos",
@@ -163,7 +180,7 @@ TEXTS = {
         "male": "Mann",
         "city": "Nächste größere Stadt",
         "city_help": "Zurzeit nur Städte in Deutschland.",
-        "travel": "Wie weit ist eine regelmäßige Anfahrt möglich?",
+        "travel": "Regelmäßige Anfahrt",
         "travel_help": "Viele Studien sind mit regelmäßigen Terminen verbunden, oft alle paar Wochen über mehrere "
                        "Monate. Wählen Sie eine Entfernung, die sich so oft gut schaffen lässt.",
         "choose": "Bitte wählen",
@@ -183,8 +200,8 @@ TEXTS = {
         "list_note": "Sortiert nach Entfernung. Die Kurzbeschreibungen hat eine KI aus dem offiziellen Studientext "
                      "erstellt. Ob eine Teilnahme möglich ist, klärt das Studienteam. Fragen Sie dort auch, wie oft "
                      "Termine anstehen und ob Fahrtkosten übernommen werden.",
-        "treatment_study": "Behandlungsstudie",
-        "observational_study": "Beobachtungsstudie",
+        "treatment_study": "Hier wird eine neue Behandlung getestet.",
+        "observational_study": "Die Behandlung bleibt, wie sie ist; die Studie sammelt nur Informationen.",
         "in_city": "Im Stadtgebiet",
         "km_away": "Ca. {km} km entfernt",
         "unnamed_site": "Studienzentrum (Name im Register nicht angegeben)",
@@ -230,21 +247,41 @@ TEXTS = {
         "server_down": "Der Server antwortet gerade nicht. Bitte versuchen Sie es in einer Minute noch einmal.",
         "error": "Etwas ist schiefgelaufen (Fehler {code}). Bitte versuchen Sie es noch einmal.",
         "col_summary": "Worum es in der Studie geht",
-        "col_type": "Art",
+        "col_type": "Behandlung",
         "col_distance": "Entfernung",
         "col_place": "Ort",
         "col_updated": "Stand",
-        "treatment_short": "Behandlung",
-        "observational_short": "Beobachtung",
+        "treatment_short": "Neue Behandlung",
+        "observational_short": "Behandlung bleibt gleich",
         "distance_help": "Luftlinie von der gewählten Stadt bis zur nächsten teilnehmenden Klinik.",
         "click_row": "Klicken Sie auf eine Zeile für Details, die Seite im Register und eine Karte.",
         "ask_team": "Fragen Sie das Studienteam, wie oft Termine anstehen und ob Fahrtkosten übernommen werden.",
         "fetched": "Registerdaten abgerufen: {when}",
+        "who": "Für Menschen mit Krebs und ihre Angehörigen.",
+        "narrow": "Suche eingrenzen",
+        "cancer_type": "Krebsart",
+        "cancer_breast": "Brustkrebs",
+        "cancer_help": "Zurzeit nur Brustkrebs. Weitere Krebsarten folgen.",
+        "what_is": "Was ist eine klinische Studie?",
+        "what_is_text": "Ein sorgfältig geplanter und streng überwachter Weg, neue Behandlungen zu prüfen. Fast alle "
+                        "heutigen Krebstherapien wurden so entwickelt.",
+        "what_is_points": "- **Geprüft und genehmigt:** Eine unabhängige Ethikkommission prüft jede Studie vorab, bei "
+                          "Arzneimitteln zusätzlich eine Bundesbehörde.\n"
+                          "- **Abgesichert:** Bei Arzneimittelstudien sind alle Teilnehmenden über eine "
+                          "Studienversicherung geschützt.\n"
+                          "- **Gut versorgt:** In Behandlungsstudien zu Krebs erhalten Teilnehmende in der Regel "
+                          "mindestens die übliche Standardbehandlung.\n"
+                          "- **Ihre Entscheidung:** Ausführliche Aufklärung vorab, freie Entscheidung, Ausstieg "
+                          "jederzeit ohne Nachteile.",
+        "next_step": "Nächster Schritt: mit dem Behandlungsteam besprechen",
+        "col_number": "Nr.",
+        "study_n": "Studie {n}",
+        "registry_nr": "Registernummer {nct}",
         "lead": "**Für Menschen mit Brustkrebs und ihre Angehörigen.**",
         "gain_title": "Was eine Studienteilnahme bringen kann:",
         "gains": "- **Neue Behandlungen**, oft bevor sie allgemein verfügbar sind\n"
                  "- **Häufigere Kontrollen**: Veränderungen fallen früher auf\n"
-                 "- **Erfahrene Fachzentren** für Brustkrebs\n"
+                 "- **Erfahrene Fachzentren**\n"
                  "- **Immer freiwillig**: Ein Ausstieg ist jederzeit ohne Nachteile möglich",
         "sorted": "Sortiert nach Entfernung",
         "all_ages": "Alle Altersgruppen",
@@ -255,8 +292,6 @@ TEXTS = {
         "save_needs_all": "Zum Speichern bitte alle vier Suchkriterien wählen.",
         "photo_credit": "Foto: Vitaly Gariev / Unsplash",
         "step1": "Suchkriterien",
-        "step1_note": "Alles freiwillig: Jede Angabe grenzt die Liste ein. Kein Name, keine Kontaktdaten; gespeichert "
-                      "wird nur, was Sie ausdrücklich speichern.",
         "open_saved": "Sie haben einen Code? Gespeicherte Suche öffnen",
         "step2": "Offene Studien in Ihrer Nähe",
         "step2_wait": "Die Studien erscheinen hier, sobald alle vier Fragen beantwortet sind.",

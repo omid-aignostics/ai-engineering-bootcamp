@@ -20,6 +20,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
+import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -153,24 +154,38 @@ def summary(trial: dict) -> str:
 
 
 def trial_details(trial: dict) -> None:
-    """The pop-up for one table row."""
+    """The pop-up for one table row: number, full summary, where, links, and the exact registry facts."""
     site = trial["nearest_site"]
-    st.subheader(summary(trial))
-    kind = t("treatment_study") if trial["study_type"] == "INTERVENTIONAL" else t("observational_study")
-    if site["distance_km"] is None:
-        st.caption(kind)
-    else:
-        distance = t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}")
-        st.caption(f"{kind} · {distance}")
-    st.write(where(site))
+    if trial.get("number"):
+        st.subheader(t("study_n", n=trial["number"]))
+    st.markdown(f"**{summary(trial)}**")
+    st.write(t("treatment_study") if trial["study_type"] == "INTERVENTIONAL" else t("observational_study"))
+    place = where(site)
+    if site["distance_km"] is not None:
+        place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
+    st.caption(place)
     page_col, map_col = st.columns(2)
     page_col.link_button(t("official_page"), trial["url"], type="primary", width="stretch")
     if site.get("maps_url"):  # Older servers do not send it yet.
-        map_col.link_button(t("map") if named(site) else t("map_area"), site["maps_url"], width="stretch", help=t("map_help") if named(site) else t("map_area_help"))
+        map_col.link_button(t("map") if named(site) else t("map_area"), site["maps_url"], width="stretch",
+                            help=t("map_help") if named(site) else t("map_area_help"))
     st.caption(t("official_title", title=trial["title"]))
-    st.caption(t("details_line", nct=trial["nct_id"], date=month_year(trial["last_updated"]))
-               + (t("by_ai") if trial.get("summary") else ""))
+    st.caption(t("registry_nr", nct=trial["nct_id"]) + " · " + t("details_line", nct=trial["nct_id"],
+               date=month_year(trial["last_updated"])).split(" · ", 1)[1] + (t("by_ai") if trial.get("summary") else ""))
     st.caption(t("ask_team"))
+
+
+def what_is_a_trial() -> None:
+    """The explainer pop-up: one click away, so it never pushes the results down."""
+    st.markdown(f"**{t('who')}**")
+    st.write(t("what_is_text"))
+    st.markdown(t("what_is_points"))
+    st.markdown(f"**{t('gain_title')}**\n{t('gains')}")
+
+
+def line(trial: dict) -> str:
+    """The one-line table description in the page language; else the full summary; else the title."""
+    return trial.get(f"line_{state.lang}") or summary(trial)
 
 
 # ---------------------------------------------------------------------------
@@ -187,30 +202,22 @@ except ApiProblem as problem:
 if "pending_load" in state:
     fill_answers(state.pop("pending_load"))
 
-# Calm, professional look: one centred column, read from top to bottom in three numbered steps.
-# Identity and language sit in a fixed top bar outside the column and stay visible while scrolling.
+# Calm, professional look. Order: trust first, then results at once, then the next step.
 st.html("""<style>
-  [data-testid="stMainBlockContainer"] { max-width: 1000px; padding-top: 5.5rem; }
+  [data-testid="stMainBlockContainer"] { max-width: 1040px; padding-top: 5.5rem; }
   [data-testid="stDecoration"], [data-testid="stHeader"] { display: none; }
   .st-key-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #FFFFFF;
                    border-bottom: 1px solid #E3E9E7; padding: 0.75rem 2rem; box-shadow: 0 1px 6px rgba(31,45,42,0.05); }
-  .st-key-criteria { background: #F3F6F5; border-radius: 1rem; padding: 1rem 1.25rem 0.75rem; }
-  .st-key-criteria [data-baseweb="select"] > div { background: #FFFFFF; }
-  [data-testid="stImage"] img { border-radius: 1rem; }
+  .st-key-filters { background: #EEF6F2; border-radius: 1rem; padding: 0.9rem 1.25rem 0.6rem; }
+  .st-key-filters [data-baseweb="select"] > div { background: #FFFFFF; }
+  .st-key-filters [data-testid="stButtonGroup"] button { min-height: 2.5rem; }  /* Same height as the dropdowns. */
+  .st-key-nextstep { background: #FBF3EE; border-radius: 1rem; padding: 1.25rem 1.5rem; }
+  [data-testid="stImage"] img { border-radius: 0.75rem; }
   .brand { display: flex; align-items: center; gap: 0.85rem; }
   .brand img { width: 2.75rem; height: 2.75rem; flex: none; }
   .brand .name { font-size: 1.4rem; font-weight: 700; color: #1F2D2A; line-height: 1.15; letter-spacing: -0.01em; }
   .brand .subtitle { font-size: 0.98rem; color: #2F7D6D; font-weight: 600; margin-top: 0.1rem; }
-  .step { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; }
-  .step .num { width: 2rem; height: 2rem; border-radius: 50%; background: #2F7D6D; color: #FFFFFF;
-               display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
-  .step .label { font-size: 1.35rem; font-weight: 700; color: #1F2D2A; }
 </style>""")
-
-
-def step(number: int, label: str) -> None:
-    st.html(f'<div class="step"><span class="num">{number}</span><span class="label">{label}</span></div>')
-
 
 # --- Top bar, outside the page column: logo, name, subtitle, language. Stays visible. -------
 
@@ -221,33 +228,25 @@ with st.container(key="topbar"):
     lang_col.segmented_control("Language", list(LANGUAGES), format_func=LANGUAGES.get, key="lang",
                                label_visibility="collapsed", width="stretch")
 
-# --- Who this is for and what it offers: shown fully until a criterion is chosen ---------------
+# --- Trust first: who it is for, where the data comes from, what is never asked --------------
 
-explained = not any(answers().values())  # First look: full explanation with photo. Then: folded away.
-if explained:
-    text_col, photo_col = st.columns([3, 2], gap="large", vertical_alignment="center")
-    with text_col:
-        st.markdown(t("lead"))
-        st.markdown(f"{t('gain_title')}\n{t('gains')}")
-        st.caption(t("trust_plain"))
-    with photo_col:
-        st.image(str(Path(__file__).resolve().parent / "assets" / "hero.jpg"), width="stretch")
-        st.caption(t("photo_credit"))
-else:
-    st.markdown(t("lead"))
-    with st.expander(t("gain_title").rstrip(":")):
-        st.markdown(t("gains"))
-    st.caption(t("trust_plain"))
-st.divider()
+trust_col, explain_col = st.columns([4, 1.3], vertical_alignment="center")
+trust_col.caption(f"{t('who')} {t('trust_plain')}")
+if explain_col.button(t("what_is"), type="tertiary", icon=":material/help:"):
+    st.dialog(t("what_is"), width="large")(what_is_a_trial)()
 
-# --- Step 1: search criteria, all optional, in one compact bar ---------------------------------
+# --- Filters right above the results: all optional, each one narrows the list -----------------
 
-step(1, t("step1"))
-with st.container(key="criteria"):
-    st.caption(t("step1_note"))
-    age_col, sex_col, city_col, travel_col = st.columns([1.1, 1, 1.2, 1.6])
+with st.container(key="filters"):
+    title_col, saved_col = st.columns([4, 1.4], vertical_alignment="center")
+    title_col.markdown(f"**{t('narrow')}**")
+    # Bottom-aligned, so fields of different heights (buttons vs. dropdowns) sit on one line.
+    cancer_col, age_col, sex_col, city_col, travel_col = st.columns([1.1, 1.1, 1, 1.2, 1.4],
+                                                                     vertical_alignment="bottom")
+    cancer_col.selectbox(t("cancer_type"), ["breast"], format_func=lambda v: t(f"cancer_{v}"), key="cancer",
+                         help=t("cancer_help"))
     age_col.selectbox(t("age"), opts["age_bands"], index=None, placeholder=t("all_ages"), key="age_band")
-    sex_col.segmented_control(t("sex"), ["female", "male"], format_func=t, key="sex")
+    sex_col.segmented_control(t("sex"), ["female", "male"], format_func=t, key="sex", width="stretch")
     city_col.selectbox(t("city"), opts["cities"]["Germany"], format_func=city_name, index=None,
                        placeholder=t("all_cities"), key="city")
     travel_col.selectbox(t("travel"), [o["value"] for o in opts["travel"]], format_func=lambda v: t(f"travel_{v}"),
@@ -256,8 +255,19 @@ with st.container(key="criteria"):
 current = answers()
 complete = all(current.values())
 
-if not state.loaded_code:
-    with st.expander(t("open_saved")):
+# Saved search: open one with a code, save these criteria, or delete. Next to the criteria it stores.
+with saved_col.popover(t("have_code"), width="stretch"):
+    if state.loaded_code:
+        st.caption(t("saved_same") if current == state.saved_answers else t("saved_changed"))
+        if st.button(t("delete")):
+            try:
+                call("POST", "/profiles/delete", {"code": state.loaded_code})
+            except ApiProblem as problem:
+                st.error(str(problem))
+            else:
+                state.loaded_code, state.saved_answers, state.flash = None, None, "deleted"
+                st.rerun()
+    else:
         typed = st.text_input(t("code_label"), placeholder="canal candle spoon pebble")
         if st.button(t("continue"), disabled=not typed.strip()):
             try:
@@ -267,12 +277,34 @@ if not state.loaded_code:
             else:
                 state.pending_load, state.loaded_code, state.saved_answers = saved, typed, saved
                 st.rerun()
+        st.divider()
+        st.markdown(f"**{t('save_title')}**")
+        if not complete:
+            st.caption(t("save_needs_all"))
+        elif "new_code" not in state:
+            st.caption(t("save_text"))
+            if st.button(t("save"), type="primary"):
+                try:
+                    state.new_code = call("POST", "/profiles", {**current, "country": "Germany"})["code"]
+                    state.saved_answers = current
+                except ApiProblem as problem:
+                    st.error(str(problem))
+                else:
+                    st.rerun()
 
-# --- Step 2: the trials, always shown, narrowed by the criteria ----------------------------------
-
-step(2, t("step2"))
+# A new code is shown once, clearly, under the filters: not hidden in the closed button.
+if "new_code" in state:
+    st.success(t("code_shown"))
+    st.code(state.new_code, language=None)
+    st.warning(t("code_once"))
+    if st.button(t("code_done")):
+        state.loaded_code = state.pop("new_code")
+        st.rerun()
 if "flash" in state:
     st.success(t(state.pop("flash")))
+
+# --- Results, at once: all open trials, narrowed by whatever was chosen --------------------------
+
 try:
     with st.spinner(t("searching")):
         found = search(**current)
@@ -291,37 +323,33 @@ if total == 0:
     st.markdown(f"**{t('none_found', reach=reach)}**")
     st.write(t("none_found_tip"))
 else:
-    count_col, filter_col = st.columns([3, 2], vertical_alignment="bottom")
-    with count_col:
-        st.markdown(f"**{t('found_count', total=total)}** {reach}")
-        st.caption(" · ".join(x for x in [order, when] if x))
-    kind = filter_col.segmented_control(
-        "Show", ["kind_all", "kind_treatment", "kind_observational"], format_func=t, default="kind_all",
-        key="kind", label_visibility="collapsed", help=t("kind_help"), width="stretch")
-    if kind == "kind_treatment":
-        trials = [x for x in trials if x["study_type"] == "INTERVENTIONAL"]
-    elif kind == "kind_observational":
-        trials = [x for x in trials if x["study_type"] != "INTERVENTIONAL"]
+    st.markdown(f"#### {t('found_count', total=total)} {reach}")
+    st.caption(" · ".join(x for x in [order, when] if x))
 
     show_distance = current["city"] is not None
-    rows = [{
-        "nct_id": x["nct_id"],
-        t("col_summary"): summary(x),
+    table = pd.DataFrame([{
+        t("col_number"): x.get("number"),
+        t("col_summary"): line(x),
         t("col_type"): t("treatment_short") if x["study_type"] == "INTERVENTIONAL" else t("observational_short"),
         t("col_distance"): x["nearest_site"]["distance_km"],
         t("col_place"): " ".join(p for p in [x["nearest_site"].get("zip", ""), x["nearest_site"]["city"]] if p),
-    } for x in trials]
-    columns = [t("col_summary"), t("col_type")] + ([t("col_distance")] if show_distance else []) + [t("col_place")]
+    } for x in trials])
+    colours = {t("treatment_short"): "background-color: #E3F2EC; color: #1E6B57; font-weight: 600",
+               t("observational_short"): "background-color: #E6EEF8; color: #2B5A8C; font-weight: 600"}
+    styled = table.style.map(lambda v: colours.get(v, ""), subset=[t("col_type")])
+    columns = ([t("col_number")] if table[t("col_number")].notna().any() else []) + [t("col_summary"), t("col_type")] \
+        + ([t("col_distance")] if show_distance else []) + [t("col_place")]
     picked = st.dataframe(
-        rows,
-        key=f"table-{state.get('table_version', 0)}-{state.lang}-{kind}-{'-'.join(str(v) for v in current.values())}",
+        styled,
+        key=f"table-{state.get('table_version', 0)}-{state.lang}-{'-'.join(str(v) for v in current.values())}",
         on_select="rerun",
         selection_mode=["multi-row", "single-cell"],  # A click on any cell opens the pop-up; checkboxes: later.
         hide_index=True,
-        row_height=44,
-        height=min(44 * len(rows) + 42, 660),
+        row_height=42,
+        height=min(42 * len(table) + 42, 640),
         column_order=columns,
         column_config={
+            t("col_number"): st.column_config.NumberColumn(format="%d", width="small"),
             t("col_summary"): st.column_config.TextColumn(width="large"),
             t("col_distance"): st.column_config.NumberColumn(format="%d km", help=t("distance_help")),
         },
@@ -340,37 +368,14 @@ else:
         notes.append(t("not_read", n=found["not_read_yet"]))
     st.caption(" ".join(notes))
 
-# --- Step 3: talk it over, and keep the search for later ---------------------------------------
+# --- Next step: talk it over with the care team --------------------------------------------------
 
-step(3, t("step3"))
-st.write(t("step3_text"))
-if state.loaded_code:
-    st.caption(t("saved_same") if current == state.saved_answers else t("saved_changed"))
-    if st.button(t("delete")):
-        try:
-            call("POST", "/profiles/delete", {"code": state.loaded_code})
-        except ApiProblem as problem:
-            st.error(str(problem))
-        else:
-            state.loaded_code, state.saved_answers, state.flash = None, None, "deleted"
-            st.rerun()
-elif "new_code" in state:
-    st.success(t("code_shown"))
-    st.code(state.new_code, language=None)
-    st.warning(t("code_once"))
-    if st.button(t("code_done")):
-        state.loaded_code = state.pop("new_code")
-        st.rerun()
-elif not complete:
-    st.caption(t("save_needs_all"))
-else:
-    with st.expander(t("save_title")):
-        st.write(t("save_text"))
-        if st.button(t("save"), type="primary"):
-            try:
-                state.new_code = call("POST", "/profiles", {**current, "country": "Germany"})["code"]
-                state.saved_answers = current
-            except ApiProblem as problem:
-                st.error(str(problem))
-            else:
-                st.rerun()
+st.space("small")
+with st.container(key="nextstep"):
+    text_col, photo_col = st.columns([3, 2], gap="large", vertical_alignment="center")
+    with text_col:
+        st.markdown(f"#### {t('next_step')}")
+        st.write(t("step3_text"))
+    with photo_col:
+        st.image(str(Path(__file__).resolve().parent / "assets" / "hero.jpg"), width="stretch")
+        st.caption(t("photo_credit"))

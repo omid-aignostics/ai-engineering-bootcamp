@@ -4,4 +4,5 @@ anthropic
 python-dotenv
 streamlit
 psycopg[binary]
+psycopg-pool
 pytest

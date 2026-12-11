@@ -12,6 +12,7 @@ Without DATABASE_URL nothing is read at all: reading without storing would cost 
 
 import json
 import logging
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
@@ -20,6 +21,10 @@ import profiles
 
 log = logging.getLogger("uvicorn.error")
 WORKERS = 5
+
+# Readings already fetched from the database, by (trial, registry version, prompt version). A stored
+# reading never changes for that key, so it can be kept in memory: filter changes then need no database.
+_remembered: dict[tuple[str, str, str], dict] = {}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS trial_reads (
@@ -46,6 +51,9 @@ def init_db() -> None:
         conn.execute(SCHEMA)
         # Added 2026-12-11: the German page shows a German summary (translate.py).
         conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS summary_de TEXT")
+        # Added 2026-12-11: one-line table descriptions, at most 70 characters (short_lines.py).
+        conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS line_de TEXT")
+        conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS line_en TEXT")
 
 
 def lookup(studies: list[dict]) -> dict[str, dict]:
@@ -53,19 +61,26 @@ def lookup(studies: list[dict]) -> dict[str, dict]:
     import reader  # noqa: PLC0415  (imported late: the server starts fine without the Anthropic SDK set up)
 
     wanted = {s["identificationModule"]["nctId"]: last_update(s) for s in studies}
-    if not wanted:
-        return {}
+    found = {n: _remembered[(n, u, reader.PROMPT_VERSION)] for n, u in wanted.items()
+             if (n, u, reader.PROMPT_VERSION) in _remembered}
+    missing = [n for n in wanted if n not in found]
+    if not missing:
+        return found
     try:
-        with profiles.connect() as conn:
+        with profiles.pooled() as conn:
             rows = conn.execute(
-                "SELECT nct_id, last_update, answers, summary, summary_de, problems FROM trial_reads"
+                "SELECT nct_id, last_update, answers, summary, summary_de, line_de, line_en, problems FROM trial_reads"
                 " WHERE nct_id = ANY(%s) AND prompt_version = %s",
-                (list(wanted), reader.PROMPT_VERSION),
+                (missing, reader.PROMPT_VERSION),
             ).fetchall()
     except (profiles.NotConfigured, psycopg.Error) as error:
         log.warning("Trial readings unavailable: %s", type(error).__name__)
-        return {}
-    return {r["nct_id"]: r for r in rows if wanted[r["nct_id"]] == r["last_update"]}
+        return found
+    for r in rows:
+        if wanted[r["nct_id"]] == r["last_update"]:
+            found[r["nct_id"]] = r
+            _remembered[(r["nct_id"], r["last_update"], reader.PROMPT_VERSION)] = r
+    return found
 
 
 def save(study: dict, result: dict, summary_de: str | None = None) -> None:
@@ -79,6 +94,16 @@ def save(study: dict, result: dict, summary_de: str | None = None) -> None:
              json.dumps(result["labels"]), result["summary"], summary_de, json.dumps(result["problems"]),
              result["cost_usd"]),
         )
+
+
+def save_lines(lines: dict[str, dict[str, str]]) -> None:
+    """Store one-line table descriptions for readings of the current prompt version."""
+    import reader  # noqa: PLC0415
+
+    with profiles.connect() as conn:
+        for nct_id, line in lines.items():
+            conn.execute("UPDATE trial_reads SET line_de = %s, line_en = %s WHERE nct_id = %s AND prompt_version = %s",
+                         (line["de"], line["en"], nct_id, reader.PROMPT_VERSION))
 
 
 def save_german(translations: dict[str, str]) -> None:
@@ -97,11 +122,10 @@ def read_missing(studies: list[dict], limit: int | None = None) -> dict[str, dic
     A failed read is skipped and logged by error type only; the trial is simply shown without a summary.
     """
     import reader  # noqa: PLC0415
+    import short_lines  # noqa: PLC0415
     import translate  # noqa: PLC0415
 
-    try:
-        profiles.connect().close()  # No database, no reading (see module docstring).
-    except (profiles.NotConfigured, psycopg.Error):
+    if not studies or not os.environ.get("DATABASE_URL"):  # Nothing to do, or no database: no reading.
         return {}
     have = lookup(studies)
     todo = [s for s in studies if s["identificationModule"]["nctId"] not in have][:limit]
@@ -116,7 +140,15 @@ def read_missing(studies: list[dict], limit: int | None = None) -> dict[str, dic
                 log.warning("Translating %s failed: %s", nct_id, type(error).__name__)
                 summary_de = None
             save(study, result, summary_de)
+            line = {}
+            try:  # A missing line only means the table shows the summary instead.
+                line = short_lines.describe({nct_id: result["summary"]})[0].get(nct_id, {})
+                if line:
+                    save_lines({nct_id: line})
+            except Exception as error:
+                log.warning("Shortening %s failed: %s", nct_id, type(error).__name__)
             return nct_id, {"answers": result["labels"], "summary": result["summary"], "summary_de": summary_de,
+                            "line_de": line.get("de"), "line_en": line.get("en"),
                             "problems": result["problems"], "cost_usd": result["cost_usd"]}
         except Exception as error:  # Never let one trial break a search.
             log.warning("Reading %s failed: %s", nct_id, type(error).__name__)
