@@ -108,7 +108,7 @@ def save_lines(lines: dict[str, dict[str, str]]) -> None:
                          (line["de"], line["en"], nct_id, reader.PROMPT_VERSION))
 
 
-def save_gains(nct_id: str, items: list[dict]) -> None:
+def save_gains(nct_id: str, items: dict) -> None:
     """Store what taking part offers (gains.py) for the reading of the current prompt version."""
     import reader  # noqa: PLC0415
 

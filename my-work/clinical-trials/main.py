@@ -154,7 +154,8 @@ class TrialOut(BaseModel):
     line_de: str | None  # One-line description for the table, at most 70 characters (short_lines.py).
     line_en: str | None  # The same in English.
     facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
-    gains: list[dict] | None  # What taking part offers, per the trial text: [{"de", "en", "quote"}] (gains.py).
+    gains: dict | None  # What taking part means, per the trial text: {"benefits": [...], "involves": [...]},
+    # each point {"de", "en", "quote"} (gains.py).
     sex: str  # Registry field: "ALL", "FEMALE" or "MALE".
     start_date: str | None  # Registry: when the trial started (YYYY-MM or YYYY-MM-DD).
     end_date: str | None  # Registry: when it is planned to end (completion date).

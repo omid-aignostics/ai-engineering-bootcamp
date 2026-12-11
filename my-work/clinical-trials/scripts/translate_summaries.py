@@ -22,18 +22,23 @@ load_dotenv(ROOT / ".env")
 import profiles  # noqa: E402
 import reader  # noqa: E402
 import translate  # noqa: E402
+from design_sample import SAMPLE  # noqa: E402
 import trial_reads  # noqa: E402
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="only count, call nothing")
+    parser.add_argument("--all", action="store_true", help="redo every trial (e.g. after changing the prompt)")
+    parser.add_argument("--sample", action="store_true", help="only the 5 example trials in design_sample.py")
     args = parser.parse_args()
 
     trial_reads.init_db()  # Adds the summary_de column if it is missing.
     with profiles.connect() as conn:
-        rows = conn.execute("SELECT nct_id, summary FROM trial_reads WHERE summary_de IS NULL AND prompt_version = %s",
-                            (reader.PROMPT_VERSION,)).fetchall()
+        rows = conn.execute("SELECT nct_id, summary FROM trial_reads WHERE (summary_de IS NULL OR %s) AND prompt_version = %s",
+                            (args.all, reader.PROMPT_VERSION)).fetchall()
+    if args.sample:
+        rows = [r for r in rows if r["nct_id"] in SAMPLE]
     print(f"{len(rows)} summaries without a German version.")
     if args.dry_run or not rows:
         return

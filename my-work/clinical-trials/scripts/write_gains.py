@@ -21,6 +21,7 @@ from dotenv import load_dotenv  # noqa: E402
 load_dotenv(ROOT / ".env")
 
 import gains  # noqa: E402
+from design_sample import SAMPLE  # noqa: E402
 import profiles  # noqa: E402
 import reader  # noqa: E402
 import trial_reads  # noqa: E402
@@ -30,14 +31,19 @@ import trials  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="only count, call nothing")
+    parser.add_argument("--all", action="store_true", help="redo every trial (e.g. after changing the prompt)")
+    parser.add_argument("--sample", action="store_true", help="only the 5 example trials in design_sample.py")
     args = parser.parse_args()
     trial_reads.init_db()
     with profiles.connect() as conn:
         todo = {r["nct_id"] for r in conn.execute(
-            "SELECT nct_id FROM trial_reads WHERE gains IS NULL AND prompt_version = %s", (reader.PROMPT_VERSION,))}
+            "SELECT nct_id FROM trial_reads WHERE (gains IS NULL OR %s) AND prompt_version = %s",
+            (args.all, reader.PROMPT_VERSION))}
     studies = {s["identificationModule"]["nctId"]: s
                for s in trials.fetch_studies(trials.registry_params("Germany", (0.0, 0.0), "whole_country"))}
     todo = sorted(n for n in todo if n in studies)
+    if args.sample:
+        todo = [n for n in todo if n in SAMPLE]
     print(f"{len(todo)} trials without gains.")
     if args.dry_run or not todo:
         return
@@ -54,11 +60,11 @@ def main() -> None:
         for nct_id, result in pool.map(one, todo):
             if result is None:
                 continue
-            trial_reads.save_gains(nct_id, result["items"])
+            trial_reads.save_gains(nct_id, result["gains"])
             cost += result["cost_usd"]
-            empty += not result["items"]
+            empty += not result["gains"]["benefits"]
             dropped += len(result["dropped"])
-    print(f"Done for ${cost:.2f}. Trials with no specific gain in the text: {empty}. Points dropped by the check: {dropped}.")
+    print(f"Done for ${cost:.2f}. Trials without a stated benefit: {empty}. Points dropped by the check: {dropped}.")
 
 
 if __name__ == "__main__":

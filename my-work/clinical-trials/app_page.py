@@ -209,9 +209,11 @@ def trial_details(trial: dict) -> None:
     text_col, place_col = st.columns([3, 2], gap="medium")
     with text_col:
         st.markdown(f"**{t('m_what')}**  \n{summary(trial)}")
-        gains = [g.get(state.lang) or g.get("en") for g in (trial.get("gains") or [])]
-        if gains:
-            st.markdown(f"**{t('m_gains')}**\n" + "\n".join(f"- {g}" for g in gains))
+        lists = trial.get("gains") if isinstance(trial.get("gains"), dict) else {}
+        for part in ("benefits", "involves"):  # Possible benefits first, then what comes with taking part.
+            points = [g.get(state.lang) or g.get("en") for g in lists.get(part, [])]
+            if points:
+                st.markdown(f"**{t(f'm_{part}')}**\n" + "\n".join(f"- {g}" for g in points))
         st.html(fact_sheet_html(fact_rows(trial)))
     with place_col:
         shown = site_map_png(site["facility"], site.get("zip", ""), site["city"], site["country"])
@@ -227,15 +229,6 @@ def trial_details(trial: dict) -> None:
             place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
         st.caption(place)
         st.link_button(t("official_page"), trial["url"], type="primary", width="stretch")
-    note = []
-    if trial.get("gains"):
-        note.append(t("gains_note"))
-    if trial.get("facets"):
-        note.append(t("who_note"))
-    note += [t("official_title", title=trial["title"]),
-             t("registry_nr", nct=trial["nct_id"]) + " · " + t("details_line", nct=trial["nct_id"],
-             date=month_year(trial["last_updated"])).split(" · ", 1)[1], t("ask_team")]
-    st.caption(" ".join(note))
 
 
 def open_trial(trial: dict) -> None:

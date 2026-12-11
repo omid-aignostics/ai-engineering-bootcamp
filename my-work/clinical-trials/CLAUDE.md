@@ -36,6 +36,9 @@ Evals (IMPLEMENTATION.md section 8):
   Never mark a label as `"by": "human"` or a trial as reviewed yourself; only the human
   does that on label_page.py. Never draft new labels without being asked. Never change a
   reviewed label; if Claude's reading disagrees, tell the user and let them decide.
+- While designing an AI text (summaries, one-line descriptions, benefits, translations), generate it
+  only for the 5 trials in design_sample.py (`--sample`) and show the user. Run it for all trials only
+  after the user approves the result: a full run costs about a dollar each time.
 - After any change to a prompt or model, run the evals and compare with the last run.
   A change that raises "may fit when it doesn't" or "non-breast trial shown" does not ship.
 
