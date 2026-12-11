@@ -22,17 +22,22 @@ from questions import quote_found, trial_text
 
 MAX_CHARS = 120  # Asked for 90; the model often runs 5-15% over, and the pop-up has room for one full line.
 BANNED = re.compile(
-    r"(heil|cure|besser|better|wirksamer|more effective|verlänger|prolong|überleb|surviv|garant|guarantee|"
+    r"(heilt|heilen|cures?\b|besser als|better than|wirksamer|more effective than|verlängert|prolongs|"
+    r"überleben verlänger|improves survival|garant|guarantee|"
     r"eligib|qualif|geeignet|eignung|prozent|percent|\d+\s?%|\bscore|betroffen|erkrankte)", re.IGNORECASE)
 
 PROMPT = """You read one clinical trial's registry text and explain to a person with cancer, or their family, what
 taking part would concretely mean for them. Shown on a German website, in two short lists.
 
 "benefits": 1 to 3 possible advantages FOR THE PERSON, written from their point of view:
-  - e.g. "Sie erhalten ein neues Medikament, das es sonst noch nicht gibt",
-    "Engmaschige Kontrolle durch das Studienteam", "Kostenlose Begleitung durch ein Online-Programm".
-  - Translate study facts into what the person gets out of them (access, extra care, support, information).
-  - If not every participant gets it (chance decides, placebo, comparison group), say "möglicherweise".
+  - Lead with what the new treatment is INTENDED to do for the person, as the text states it: how it works
+    or what the researchers expect from it, phrased as an intention, never as a fact. Use "soll", "Ziel ist",
+    "Die Studie prüft, ob ...". E.g. "Zongertinib soll gezielt HER2 blockieren und so das Tumorwachstum bremsen".
+    Access to a new medicine by itself is not an advantage; say what the medicine is meant to achieve.
+  - In early trials (phase 1, dose finding, first use in humans) add that the trial mainly checks the right
+    dose and tolerability, so a benefit is not yet the main question.
+  - Other advantages only when the text states them: extra care or monitoring, support programmes, information.
+  - If not every participant gets the new treatment (chance decides, placebo, comparison group), say "möglicherweise".
 "involves": 0 to 3 things that come with taking part and may be a burden or matter for the decision:
   - e.g. "Zusätzliche Gewebeproben vor und während der Behandlung",
     "Zufällige Zuteilung: neues Medikament oder Placebo", "Regelmäßige Termine im Studienzentrum".
