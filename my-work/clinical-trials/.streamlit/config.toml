@@ -1,0 +1,22 @@
+# Look of the family page (app_page.py) and the labelling page.
+# Always light: many relatives are not used to dark screens. Calm teal-green on clean white:
+# green-blue reads as reliable and medical without feeling cold; green also stands for hope.
+# Contrast checked (WCAG AA needs 4.5:1): body text 13.7:1, white on the primary colour 4.9:1,
+# links on the background 4.7:1.
+
+[theme]
+base = "light"
+primaryColor = "#2F7D6D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6F5"
+textColor = "#1F2D2A"
+linkColor = "#2F7D6D"
+borderColor = "#E3E9E7"
+baseRadius = "large"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"  # Hide the developer menu from families.
+
+[browser]
+gatherUsageStats = false  # Streamlit's own usage statistics: off (privacy).

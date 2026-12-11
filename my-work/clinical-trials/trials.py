@@ -20,6 +20,7 @@ import math
 import re
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -47,7 +48,7 @@ TRAVEL_KM = {
 }
 AGE_BANDS = {"18-29": (18, 29), "30-39": (30, 39), "40-49": (40, 49), "50-59": (50, 59),
              "60-69": (60, 69), "70-79": (70, 79), "80+": (80, 120)}
-MAX_RESULTS = 50  # Nearest trials kept; each one is read by Claude later, which costs money.
+MAX_RESULTS = 150  # All of Germany fits (about 110); abroad is cut to the nearest. Unread trials cost money.
 CACHE_SECONDS = 600
 SITE_FIX_KM = 30  # A site this far from its named city gets the city's own coordinates.
 
@@ -57,7 +58,7 @@ class Site:
     facility: str
     city: str
     country: str
-    distance_km: float
+    distance_km: float | None  # None when no city was chosen.
     zip: str = ""  # Postcode; missing for about 1 in 5 German sites.
     maps_url: str = ""  # Google Maps search for the hospital (or only its area, see maps_link).
 
@@ -136,20 +137,26 @@ def site_point(site: dict) -> tuple[float, float] | None:
     return point
 
 
-def nearest_site(study: dict, origin: tuple[float, float], country: str | None = None) -> Site | None:
-    """Closest hospital that is itself recruiting (optionally only in one country), or None."""
+def nearest_site(study: dict, origin: tuple[float, float] | None, country: str | None = None) -> Site | None:
+    """Closest hospital that is itself recruiting (optionally only in one country), or None.
+
+    Without an origin (no city chosen) it is the first recruiting site, with no distance.
+    """
     best = None
     for site in study.get("contactsLocationsModule", {}).get("locations", []):
         if site.get("status") != "RECRUITING" or (country and site.get("country") != country):
             continue
         point = site_point(site)
-        if point is None:
+        if origin is not None and point is None:
             continue
-        d = distance_km(origin, point)
-        if best is None or d < best.distance_km:
-            facility, city, country = site.get("facility", "Unnamed site"), site.get("city", ""), site.get("country", "")
+        d = None if origin is None else distance_km(origin, point)
+        if best is None or (d is not None and d < best.distance_km):
+            facility, city, country_name = site.get("facility", "Unnamed site"), site.get("city", ""), site.get("country", "")
             zip_code = site.get("zip") or ""
-            best = Site(facility, city, country, round(d), zip_code, maps_link(facility, zip_code, city, country))
+            best = Site(facility, city, country_name, None if d is None else round(d), zip_code,
+                        maps_link(facility, zip_code, city, country_name))
+            if origin is None:
+                break
     return best
 
 
@@ -183,13 +190,16 @@ def sex_fits(sex: str, eligibility: dict) -> bool:
 # Registry download (cached for a few minutes; the rate limit is unknown)
 # ---------------------------------------------------------------------------
 
-_cache: dict[tuple, tuple[float, list[dict]]] = {}
+_cache: dict[tuple, tuple[float, list[dict], datetime]] = {}
+last_fetched: datetime | None = None  # When the registry data behind the latest search was downloaded (UTC).
 
 
 def fetch_studies(params: dict) -> list[dict]:
     """All pages of a registry search, as protocolSection dicts."""
     key = tuple(sorted(params.items()))
+    global last_fetched
     if key in _cache and time.monotonic() - _cache[key][0] < CACHE_SECONDS:
+        last_fetched = _cache[key][2]
         return _cache[key][1]
     studies, page_params = [], {**params, "fields": FIELDS, "pageSize": 200}
     while True:
@@ -200,7 +210,8 @@ def fetch_studies(params: dict) -> list[dict]:
         if not page.get("nextPageToken"):
             break
         page_params["pageToken"] = page["nextPageToken"]
-    _cache[key] = (time.monotonic(), studies)
+    last_fetched = datetime.now(timezone.utc)
+    _cache[key] = (time.monotonic(), studies, last_fetched)
     return studies
 
 
@@ -219,24 +230,29 @@ def registry_params(country: str, origin: tuple[float, float], travel: str) -> d
 # ---------------------------------------------------------------------------
 
 
-def search_trials(age_band: str, sex: str, country: str, city: str, travel: str,
+def search_trials(age_band: str | None, sex: str | None, country: str, city: str | None, travel: str | None,
                   fetch=None) -> tuple[list[TrialHit], int]:
-    """Trials the patient could reach, nearest first: (up to MAX_RESULTS hits, total found).
+    """Recruiting trials, narrowed by whichever criteria are given: (up to MAX_RESULTS hits, total found).
 
+    Every criterion is optional. No city: all trials in the country, newest entries first, no distance.
+    A city without a travel choice means "anywhere in the country", nearest first.
     `fetch` can be swapped in tests, so they run on the saved snapshot without the internet.
     """
     fetch = fetch or fetch_studies
-    place = find_city(country, city)
-    if place is None:
-        raise ValueError(f"Unknown city for {country}: {city}")
-    origin = (place["lat"], place["lon"])
+    origin = None
+    if city is not None:
+        place = find_city(country, city)
+        if place is None:
+            raise ValueError(f"Unknown city for {country}: {city}")
+        origin = (place["lat"], place["lon"])
+    travel = (travel or "whole_country") if origin else "whole_country"
     limit_km = TRAVEL_KM[travel]
     only_country = None if travel == "other_countries_too" else country
 
     hits = []
-    for study in fetch(registry_params(country, origin, travel)):
+    for study in fetch(registry_params(country, origin or (0.0, 0.0), travel)):
         eligibility = study.get("eligibilityModule", {})
-        if not (sex_fits(sex, eligibility) and age_band_fits(age_band, eligibility)):
+        if (sex and not sex_fits(sex, eligibility)) or (age_band and not age_band_fits(age_band, eligibility)):
             continue
         site = nearest_site(study, origin, only_country)
         if site is None or (limit_km is not None and site.distance_km > limit_km):
@@ -251,5 +267,8 @@ def search_trials(age_band: str, sex: str, country: str, city: str, travel: str,
             nearest_site=site,
             study=study,
         ))
-    hits.sort(key=lambda h: (h.nearest_site.distance_km, h.nct_id))
+    if origin:
+        hits.sort(key=lambda h: (h.nearest_site.distance_km, h.nct_id))
+    else:  # No place to measure from: newest registry entries first.
+        hits.sort(key=lambda h: (h.last_updated, h.nct_id), reverse=True)
     return hits[:MAX_RESULTS], len(hits)

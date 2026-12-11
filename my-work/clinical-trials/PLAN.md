@@ -151,7 +151,10 @@ button removes everything at once.
 - Short sentences: 15 words or fewer.
 - Everyday words. A medical term only when the patient will see it in their own records,
   and then explained once.
-- Always "the patient", never "you".
+- Don't name the person at all where possible: "Age", "How far is regular travel possible?",
+  "Talk the list over with the care team". German: polite "Sie", never "Betroffene" or
+  "erkrankte Person" (negative or stiff). German is the default language. (Changed 2026-12-11;
+  was: always "the patient".)
 - Never "eligible", "qualify" or a score. Instead: "may be able to join".
 
 ## 4. Requirements

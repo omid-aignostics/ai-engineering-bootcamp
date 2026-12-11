@@ -122,18 +122,18 @@ class SearchRequest(BaseModel):
     """The basic answers from step 1. Unknown fields are rejected (422)."""
 
     model_config = ConfigDict(extra="forbid")
-    age_band: AgeBand
-    sex: Literal["female", "male"]
-    country: Literal["Germany"]  # More countries need their own city list in data/cities.json.
-    city: str
-    travel: Travel
+    age_band: AgeBand | None = None  # Every criterion is optional: missing = no filter on it.
+    sex: Literal["female", "male"] | None = None
+    country: Literal["Germany"] = "Germany"  # More countries need their own city list in data/cities.json.
+    city: str | None = None
+    travel: Travel | None = None  # Only used with a city; without one it means anywhere in the country.
 
 
 class SiteOut(BaseModel):
     facility: str
     city: str
     country: str
-    distance_km: float
+    distance_km: float | None  # None when no city was chosen.
     zip: str  # Postcode, "" when the registry has none.
     maps_url: str  # Google Maps search for the hospital, or only its postcode area for "Research Site".
 
@@ -146,6 +146,7 @@ class TrialOut(BaseModel):
     url: str
     nearest_site: SiteOut
     summary: str | None  # One plain sentence written by Claude from the trial text; None = not read yet.
+    summary_de: str | None  # The same sentence in German (translate.py); None = not translated yet.
 
 
 class SearchResponse(BaseModel):
@@ -154,6 +155,7 @@ class SearchResponse(BaseModel):
     trials: list[TrialOut]
     not_breast_cancer_hidden: int  # Trials Claude read as not for breast cancer (question 0).
     not_read_yet: int  # Shown trials without a reading yet (summary missing, filter not applied).
+    fetched_at: str | None  # When this registry data was downloaded (UTC, ISO 8601); at most 10 minutes old.
 
 
 MAX_READS_PER_SEARCH = 10  # New or updated trials read during one search; the rest wait for the next.
@@ -200,7 +202,7 @@ def search(body: SearchRequest) -> SearchResponse:
     as "not for breast cancer"; trials not read yet are read now, at most MAX_READS_PER_SEARCH.
     The patient's answers are never sent to Claude: only the trial's own text is.
     """
-    if trials.find_city(body.country, body.city) is None:
+    if body.city is not None and trials.find_city(body.country, body.city) is None:
         raise HTTPException(status_code=422, detail=f"Unknown city for {body.country}. See GET /options.")
     try:
         hits, total = trials.search_trials(body.age_band, body.sex, body.country, body.city, body.travel)
@@ -216,12 +218,14 @@ def search(body: SearchRequest) -> SearchResponse:
     kept = [h for h in hits if not not_breast(h.nct_id)]
     return SearchResponse(
         total_found=total - (len(hits) - len(kept)),
-        travel_km=trials.TRAVEL_KM[body.travel],
+        travel_km=trials.TRAVEL_KM[body.travel] if body.city and body.travel else None,
         trials=[TrialOut(nct_id=h.nct_id, title=h.title, study_type=h.study_type, last_updated=h.last_updated,
                          url=h.url, nearest_site=SiteOut(**vars(h.nearest_site)),
-                         summary=reads.get(h.nct_id, {}).get("summary")) for h in kept],
+                         summary=reads.get(h.nct_id, {}).get("summary"),
+                         summary_de=reads.get(h.nct_id, {}).get("summary_de")) for h in kept],
         not_breast_cancer_hidden=len(hits) - len(kept),
         not_read_yet=sum(h.nct_id not in reads for h in kept),
+        fetched_at=trials.last_fetched.isoformat(timespec="seconds") if trials.last_fetched else None,
     )
 
 
@@ -268,6 +272,8 @@ def check_not_blocked(address: str) -> None:
 @app.post("/profiles", dependencies=[Depends(require_api_key)], responses=PROFILE_ERRORS)
 def save_profile(body: SearchRequest) -> SaveResponse:
     """Save the basic answers (and nothing else) under a new 4-word code. Only call after the user agreed."""
+    if None in (body.age_band, body.sex, body.city, body.travel):
+        raise HTTPException(status_code=422, detail="To save a search, all four criteria are needed.")
     if trials.find_city(body.country, body.city) is None:
         raise HTTPException(status_code=422, detail=f"Unknown city for {body.country}. See GET /options.")
     code = database_call(profiles.save, body.model_dump())

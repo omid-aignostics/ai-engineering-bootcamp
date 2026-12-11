@@ -44,6 +44,8 @@ def last_update(study: dict) -> str:
 def init_db() -> None:
     with profiles.connect() as conn:
         conn.execute(SCHEMA)
+        # Added 2026-12-11: the German page shows a German summary (translate.py).
+        conn.execute("ALTER TABLE trial_reads ADD COLUMN IF NOT EXISTS summary_de TEXT")
 
 
 def lookup(studies: list[dict]) -> dict[str, dict]:
@@ -56,7 +58,7 @@ def lookup(studies: list[dict]) -> dict[str, dict]:
     try:
         with profiles.connect() as conn:
             rows = conn.execute(
-                "SELECT nct_id, last_update, answers, summary, problems FROM trial_reads"
+                "SELECT nct_id, last_update, answers, summary, summary_de, problems FROM trial_reads"
                 " WHERE nct_id = ANY(%s) AND prompt_version = %s",
                 (list(wanted), reader.PROMPT_VERSION),
             ).fetchall()
@@ -66,16 +68,27 @@ def lookup(studies: list[dict]) -> dict[str, dict]:
     return {r["nct_id"]: r for r in rows if wanted[r["nct_id"]] == r["last_update"]}
 
 
-def save(study: dict, result: dict) -> None:
+def save(study: dict, result: dict, summary_de: str | None = None) -> None:
     import reader  # noqa: PLC0415
 
     with profiles.connect() as conn:
         conn.execute(
-            "INSERT INTO trial_reads (nct_id, last_update, prompt_version, model, answers, summary, problems, cost_usd)"
-            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            "INSERT INTO trial_reads (nct_id, last_update, prompt_version, model, answers, summary, summary_de,"
+            " problems, cost_usd) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
             (study["identificationModule"]["nctId"], last_update(study), reader.PROMPT_VERSION, result["model"],
-             json.dumps(result["labels"]), result["summary"], json.dumps(result["problems"]), result["cost_usd"]),
+             json.dumps(result["labels"]), result["summary"], summary_de, json.dumps(result["problems"]),
+             result["cost_usd"]),
         )
+
+
+def save_german(translations: dict[str, str]) -> None:
+    """Store German summaries for readings of the current prompt version."""
+    import reader  # noqa: PLC0415
+
+    with profiles.connect() as conn:
+        for nct_id, text in translations.items():
+            conn.execute("UPDATE trial_reads SET summary_de = %s WHERE nct_id = %s AND prompt_version = %s",
+                         (text, nct_id, reader.PROMPT_VERSION))
 
 
 def read_missing(studies: list[dict], limit: int | None = None) -> dict[str, dict]:
@@ -84,6 +97,7 @@ def read_missing(studies: list[dict], limit: int | None = None) -> dict[str, dic
     A failed read is skipped and logged by error type only; the trial is simply shown without a summary.
     """
     import reader  # noqa: PLC0415
+    import translate  # noqa: PLC0415
 
     try:
         profiles.connect().close()  # No database, no reading (see module docstring).
@@ -96,9 +110,14 @@ def read_missing(studies: list[dict], limit: int | None = None) -> dict[str, dic
         nct_id = study["identificationModule"]["nctId"]
         try:
             result = reader.read_trial(study)
-            save(study, result)
-            return nct_id, {"answers": result["labels"], "summary": result["summary"], "problems": result["problems"],
-                            "cost_usd": result["cost_usd"]}
+            try:  # A failed translation only means the German page shows the English summary.
+                summary_de = translate.to_german({nct_id: result["summary"]})[0].get(nct_id)
+            except Exception as error:
+                log.warning("Translating %s failed: %s", nct_id, type(error).__name__)
+                summary_de = None
+            save(study, result, summary_de)
+            return nct_id, {"answers": result["labels"], "summary": result["summary"], "summary_de": summary_de,
+                            "problems": result["problems"], "cost_usd": result["cost_usd"]}
         except Exception as error:  # Never let one trial break a search.
             log.warning("Reading %s failed: %s", nct_id, type(error).__name__)
             return nct_id, None

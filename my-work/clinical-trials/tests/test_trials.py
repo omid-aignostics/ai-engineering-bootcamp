@@ -195,3 +195,34 @@ def test_without_a_database_nothing_is_read() -> None:
     study = STUDIES[0]
     assert trial_reads.lookup([study]) == {}
     assert trial_reads.read_missing([study]) == {}  # No database: Claude is never called.
+
+
+def test_search_says_when_the_registry_data_was_fetched(monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import datetime, timezone
+    monkeypatch.setattr(trials, "last_fetched", datetime(2026, 12, 11, 22, 8, tzinfo=timezone.utc))
+    data = client.post("/search", json=BODY, headers=KEY).json()
+    assert data["fetched_at"] == "2026-12-11T22:08:00+00:00"
+
+
+# --- every criterion optional ---------------------------------------------------------------
+
+
+def test_no_criteria_shows_everything_newest_first() -> None:
+    data = client.post("/search", json={}, headers=KEY).json()
+    men_only = client.post("/search", json={"sex": "male"}, headers=KEY).json()
+    assert data["total_found"] == len(STUDIES)
+    dates = [t["last_updated"] for t in data["trials"]]
+    assert dates == sorted(dates, reverse=True)
+    assert all(t["nearest_site"]["distance_km"] is None for t in data["trials"])
+    assert men_only["total_found"] < data["total_found"]
+
+
+def test_city_without_travel_means_whole_country_nearest_first() -> None:
+    data = client.post("/search", json={"city": "Munich"}, headers=KEY).json()
+    distances = [t["nearest_site"]["distance_km"] for t in data["trials"]]
+    assert distances == sorted(distances) and distances[0] is not None
+
+
+def test_saving_needs_all_four_criteria(monkeypatch: pytest.MonkeyPatch) -> None:
+    response = client.post("/profiles", json={"city": "Munich"}, headers=KEY)
+    assert response.status_code == 422
