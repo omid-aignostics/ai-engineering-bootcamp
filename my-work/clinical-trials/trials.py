@@ -34,7 +34,7 @@ CITIES_FILE = Path(__file__).resolve().parent / "data" / "cities.json"
 FIELDS = "|".join(
     "protocolSection." + m
     for m in ["identificationModule", "statusModule", "conditionsModule", "eligibilityModule",
-              "contactsLocationsModule.locations", "designModule.studyType",
+              "contactsLocationsModule.locations", "designModule.studyType", "designModule.phases",
               "descriptionModule.briefSummary"]  # The summary text is read by Claude (reader.py).
 )
 

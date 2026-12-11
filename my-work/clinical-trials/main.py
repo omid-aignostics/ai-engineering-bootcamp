@@ -156,6 +156,7 @@ class TrialOut(BaseModel):
     facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
     gains: dict | None  # What taking part means, per the trial text: {"benefits": [...], "involves": [...]},
     # each point {"de", "en", "quote"} (gains.py).
+    phases: list[str]  # Registry phases, e.g. ["PHASE1", "PHASE2"]; empty for observational studies.
     sex: str  # Registry field: "ALL", "FEMALE" or "MALE".
     start_date: str | None  # Registry: when the trial started (YYYY-MM or YYYY-MM-DD).
     end_date: str | None  # Registry: when it is planned to end (completion date).
@@ -244,6 +245,7 @@ def search(body: SearchRequest) -> SearchResponse:
                          line_en=reads.get(h.nct_id, {}).get("line_en"),
                          facets=facets.facets(reads[h.nct_id]["answers"]) if h.nct_id in reads else None,
                          gains=reads.get(h.nct_id, {}).get("gains"),
+                         phases=h.study.get("designModule", {}).get("phases", []),
                          sex=h.study.get("eligibilityModule", {}).get("sex", "ALL"),
                          start_date=h.study.get("statusModule", {}).get("startDateStruct", {}).get("date"),
                          end_date=h.study.get("statusModule", {}).get("completionDateStruct", {}).get("date"),
