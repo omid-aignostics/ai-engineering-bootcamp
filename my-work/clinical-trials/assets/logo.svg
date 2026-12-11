@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo">
-  <!-- App-icon style: teal rounded square, white magnifying glass, warm dot in the centre ("found"). -->
-  <rect width="64" height="64" rx="15" fill="#2F7D6D"/>
-  <circle cx="28" cy="28" r="13" fill="none" stroke="#FFFFFF" stroke-width="5"/>
-  <line x1="37.5" y1="37.5" x2="48" y2="48" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="28" cy="28" r="5" fill="#F4B6A0"/>
+  <!-- Fine and exact: deep teal square with soft corners, a thin white magnifying glass,
+       a small warm dot in the centre ("found"). -->
+  <rect width="64" height="64" rx="14" fill="#1D5C50"/>
+  <circle cx="28" cy="28" r="13.5" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <line x1="37.8" y1="37.8" x2="49" y2="49" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="28" cy="28" r="3.5" fill="#F2B49C"/>
 </svg>

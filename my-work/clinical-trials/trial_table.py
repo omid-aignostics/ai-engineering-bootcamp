@@ -14,26 +14,36 @@ and from an AI. Nothing in a trial text can run as code here.
 import streamlit as st
 
 CSS = """
-.tt-wrap { max-height: 640px; overflow-y: auto; border: 1px solid var(--st-border-color, #E3E9E7);
-           border-radius: 0.75rem; font-family: var(--st-font, sans-serif); font-size: 0.92rem; }
+/* A clean card: thin border, light header, hairlines between rows. */
+.tt-wrap { max-height: 640px; overflow-y: auto; border: 1px solid #DDE3E1; border-radius: 0.75rem;
+           box-shadow: 0 1px 2px rgba(21,33,30,0.04); font-family: var(--st-font, sans-serif); font-size: 0.92rem; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-th { position: sticky; top: 0; z-index: 1; background: #F3F6F5; color: #1F2D2A; text-align: left;
-     font-weight: 600; padding: 0.6rem 0.75rem; border-bottom: 1px solid #E3E9E7; cursor: pointer;
-     user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-th:hover { background: #E8F0EC; }
-th .arrow { color: #2F7D6D; margin-left: 0.25rem; }
-td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #EEF2F0; white-space: nowrap; overflow: hidden;
-     text-overflow: ellipsis; color: #1F2D2A; }
+th { position: sticky; top: 0; z-index: 1; background: #F7F9F8; color: #5C6B67; text-align: left;
+     font-size: 0.8rem; font-weight: 550; padding: 0.6rem 0.75rem; border-bottom: 1px solid #DDE3E1;
+     cursor: pointer; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+th:hover { color: #1D5C50; }
+th { transition: color 140ms ease; }
+th .arrow { color: #1D5C50; margin-left: 0.25rem; }
+td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #EDF1EF; white-space: nowrap; overflow: hidden;
+     text-overflow: ellipsis; color: #15211E; transition: background-color 140ms ease, box-shadow 140ms ease; }
+tbody tr:last-child td { border-bottom: none; }
 tr.row { cursor: pointer; }
-tr.row:hover td, tr.row:focus td { background: #F4FAF7; }
-tr.row:focus { outline: 2px solid #2F7D6D; outline-offset: -2px; }
-td.num { color: #5B6B67; font-variant-numeric: tabular-nums; }
-td.open { color: #7A8A86; }
-td.restricted { font-weight: 600; }
+tr.row:hover td, tr.row:focus td { background: #F4F8F6; }
+tr.row:hover td:first-child, tr.row:focus td:first-child { box-shadow: inset 2px 0 0 #1D5C50; }
+tr.row:focus { outline: none; }
+tr.row:focus-visible td { box-shadow: inset 0 1px 0 #1D5C50, inset 0 -1px 0 #1D5C50; }
+td.num { color: #5C6B67; font-variant-numeric: tabular-nums; }
+td.open { color: #63726E; }
+td.restricted { font-weight: 500; }
 .badge { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
-         padding: 0.1rem 0.55rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
-.badge.new { background: #E3F2EC; color: #1E6B57; }
-.badge.same { background: #E6EEF8; color: #2B5A8C; }
+         padding: 0.1rem 0.5rem; border-radius: 0.35rem; font-weight: 550; font-size: 0.8rem; }
+.badge.new { background: #E8F2EE; color: #1D5C50; }
+.badge.same { background: #EBF0F6; color: #34506E; }
+/* When the list changes (filter or sort), the rows slide in quickly, one after the other: a clear sign
+   that the list was updated. Short and small, and off for people who asked their device for less motion. */
+@keyframes tt-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+tr.enter { animation: tt-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { tr.enter { animation: none; } td, th { transition: none; } }
 """
 
 JS = """
@@ -96,9 +106,14 @@ export default function(component) {
     table.appendChild(thead);
 
     const tbody = document.createElement('tbody');
-    for (const row of sortedRows()) {
+    const shown = sortedRows();
+    const signature = shown.map(r => r.id).join(',');
+    const changed = signature !== wrap.lastSignature;  // Animate only when the list really changed.
+    wrap.lastSignature = signature;
+    shown.forEach((row, i) => {
       const tr = document.createElement('tr');
-      tr.className = 'row';
+      tr.className = changed ? 'row enter' : 'row';
+      if (changed) tr.style.animationDelay = Math.min(i, 15) * 18 + 'ms';
       tr.tabIndex = 0;
       const open = () => setTriggerValue('opened', row.id);
       tr.onclick = open;
@@ -121,7 +136,7 @@ export default function(component) {
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
-    }
+    });
     table.appendChild(tbody);
     wrap.replaceChildren(table);
   }

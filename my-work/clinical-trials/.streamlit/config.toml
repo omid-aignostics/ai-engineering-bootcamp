@@ -1,19 +1,24 @@
 # Look of the family page (app_page.py) and the labelling page.
-# Always light: many relatives are not used to dark screens. Calm teal-green on clean white:
-# green-blue reads as reliable and medical without feeling cold; green also stands for hope.
-# Contrast checked (WCAG AA needs 4.5:1): body text 13.7:1, white on the primary colour 4.9:1,
-# links on the background 4.7:1.
+# Always light: many relatives are not used to dark screens.
+# Feel: precise and careful, like a good medical report, not a shopping search. Deep teal ink on white,
+# thin soft lines instead of coloured boxes, medium corners, the device's own modern system font
+# (San Francisco on Apple, Segoe UI on Windows): nothing is loaded from Google or other sites.
+# Contrast checked (WCAG AA needs 4.5:1): body text 16.6:1, primary colour on white 7.8:1 (also white
+# on the primary colour), grey helper text 5.6:1.
 
 [theme]
 base = "light"
-primaryColor = "#2F7D6D"
+primaryColor = "#1D5C50"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F6F5"
-textColor = "#1F2D2A"
-linkColor = "#2F7D6D"
-borderColor = "#E3E9E7"
-baseRadius = "large"
+secondaryBackgroundColor = "#F5F7F6"
+textColor = "#15211E"
+linkColor = "#1D5C50"
+borderColor = "#D9E0DD"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
 showWidgetBorder = true
+font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFontWeights = 600
 
 [client]
 toolbarMode = "minimal"  # Hide the developer menu from families.

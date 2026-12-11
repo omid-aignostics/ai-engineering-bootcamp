@@ -208,12 +208,14 @@ def trial_details(trial: dict) -> None:
     site = trial["nearest_site"]
     text_col, place_col = st.columns([3, 2], gap="medium")
     with text_col:
-        st.markdown(f"**{t('m_what')}**  \n{summary(trial)}")
+        st.html(f'<div class="label">{escape(t("m_what"))}</div>')
+        st.markdown(summary(trial))
         lists = trial.get("gains") if isinstance(trial.get("gains"), dict) else {}
         for part in ("benefits", "involves"):  # Possible benefits first, then what comes with taking part.
             points = [g.get(state.lang) or g.get("en") for g in lists.get(part, [])]
             if points:
-                st.markdown(f"**{t(f'm_{part}')}**\n" + "\n".join(f"- {g}" for g in points))
+                st.html(f'<div class="label">{escape(t(f"m_{part}"))}</div>')
+                st.markdown("\n".join(f"- {g}" for g in points))
         st.html(fact_sheet_html(fact_rows(trial)))
     with place_col:
         shown = site_map_png(site["facility"], site.get("zip", ""), site["city"], site["country"])
@@ -223,7 +225,7 @@ def trial_details(trial: dict) -> None:
             label = t("map_help") if precise else t("map_area_help")
             st.html(f'<a href="{escape(site.get("maps_url", ""))}" target="_blank" rel="noopener" title="{escape(label)}">'
                     f'<img src="{image}" alt="{escape(t("m_where"))}" style="width:100%;max-width:300px;display:block;'
-                    f'margin:0 auto;border-radius:0.75rem;border:1px solid #E3E9E7"></a>')
+                    f'margin:0 auto;border-radius:0.6rem;border:1px solid #DDE3E1"></a>')
         place = where(site)
         if site["distance_km"] is not None:
             place += " · " + (t("in_city") if site["distance_km"] < 5 else t("km_away", km=f"{site['distance_km']:.0f}"))
@@ -277,35 +279,67 @@ except ApiProblem as problem:
 if "pending_load" in state:
     fill_answers(state.pop("pending_load"))
 
-# Calm, professional look. Order: trust first, then results at once, then the next step.
-st.html("""<style>
-  [data-testid="stMainBlockContainer"] { max-width: 1200px; padding-top: 5.5rem; }
-  [data-testid="stDecoration"], [data-testid="stHeader"] { display: none; }
-  .st-key-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #FFFFFF;
-                   border-bottom: 1px solid #E3E9E7; padding: 0.75rem 2rem; box-shadow: 0 1px 6px rgba(31,45,42,0.05); }
-  .st-key-filters { background: #EEF6F2; border-radius: 1rem; padding: 0.25rem 0.5rem; }
-  .st-key-filters [data-testid="stExpander"] details { border: none; background: transparent; }
-  .st-key-filters [data-testid="stExpander"] summary p { font-weight: 700; }
-  .st-key-filters [data-baseweb="select"] > div { background: #FFFFFF; }
-  .st-key-filters [data-testid="stButtonGroup"] button { min-height: 2.5rem; }  /* Same height as the dropdowns. */
-  .st-key-nextstep { background: #FBF3EE; border-radius: 1rem; padding: 1.25rem 1.5rem; }
-  [data-testid="stImage"] img { border-radius: 0.75rem; }
-  [data-testid="stDialog"] [data-testid="stVerticalBlock"] { gap: 0.5rem; }
-  [data-testid="stDialog"] h3 { padding-top: 0; }
-  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0.25rem 0 0.5rem;
-           font-size: 0.95rem; }
-  .facts .k { color: #6B7B77; }
-  .facts .v { color: #1F2D2A; }
-  .facts .v.restricted { font-weight: 600; }
-  .facts .v.open { color: #7A8A86; }
-  .facts .badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; font-weight: 600;
-                  font-size: 0.85rem; }
-  .facts .badge.new { background: #E3F2EC; color: #1E6B57; }
-  .facts .badge.same { background: #E6EEF8; color: #2B5A8C; }
-  .brand { display: flex; align-items: center; gap: 0.85rem; }
-  .brand img { width: 2.75rem; height: 2.75rem; flex: none; }
-  .brand .name { font-size: 1.4rem; font-weight: 700; color: #1F2D2A; line-height: 1.15; letter-spacing: -0.01em; }
-  .brand .subtitle { font-size: 0.98rem; color: #2F7D6D; font-weight: 600; margin-top: 0.1rem; }
+# Look: precise, calm and modern. Thin soft lines and white cards instead of coloured boxes, medium
+# corners, the device's own system font (set in .streamlit/config.toml).
+# Order: trust first, then results at once, then the next step.
+INK, TEAL, MUTED, LINE, HAIR = "#15211E", "#1D5C50", "#5C6B67", "#DDE3E1", "#EDF1EF"
+CARD = f"background: #FFFFFF; border: 1px solid {LINE}; border-radius: 0.75rem; box-shadow: 0 1px 2px rgba(21,33,30,0.04);"
+st.html(f"""<style>
+  [data-testid="stMainBlockContainer"] {{ max-width: 1200px; padding-top: 5.75rem; }}
+  [data-testid="stDecoration"], [data-testid="stHeader"] {{ display: none; }}
+  h1, h2, h3, h4 {{ letter-spacing: -0.015em; }}
+  .st-key-topbar {{ position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(255,255,255,0.92);
+                   backdrop-filter: blur(8px); border-bottom: 1px solid {HAIR}; padding: 0.7rem 2rem; }}
+  .brand {{ display: flex; align-items: center; gap: 0.8rem; }}
+  .brand img {{ width: 2.3rem; height: 2.3rem; flex: none; }}
+  .brand .name {{ font-size: 1.2rem; font-weight: 650; color: {INK}; line-height: 1.2; letter-spacing: -0.015em; }}
+  .brand .subtitle {{ font-size: 0.86rem; color: {MUTED}; margin-top: 0.1rem; }}
+
+  /* Section labels: small, quiet, in the accent colour. */
+  .label {{ font-size: 0.82rem; font-weight: 600; color: {TEAL}; margin: 0.4rem 0 -0.4rem; }}
+
+  .st-key-filters {{ {CARD} padding: 0.1rem 0.6rem 0.3rem; }}
+  .st-key-filters [data-testid="stExpander"] details {{ border: none; background: transparent; }}
+  .st-key-filters [data-testid="stExpander"] summary {{ background: transparent; }}
+  .st-key-filters [data-testid="stExpander"] summary p {{ font-weight: 600; }}
+  .st-key-filters [data-testid="stCaptionContainer"] p {{ font-size: 0.82rem; font-weight: 600; color: {MUTED}; }}
+  .st-key-filters [data-testid="stWidgetLabel"] p {{ font-size: 0.86rem; color: {MUTED}; }}
+  .st-key-filters [data-testid="stButtonGroup"] button {{ min-height: 2.5rem; padding: 0 0.5rem; }}
+  .st-key-filters [data-testid="stButtonGroup"] button p {{ font-size: 0.9rem; }}  /* Same height as the dropdowns. */
+  [class*="st-key-chip-"] button {{ min-height: 1.9rem; padding: 0.1rem 0.65rem; border-color: {LINE};
+                                    border-radius: 999px; }}
+  [class*="st-key-chip-"] button p {{ font-size: 0.85rem; }}
+
+  .st-key-nextstep {{ background: #F4F8F6; border-radius: 0.75rem; padding: 1.25rem 1.5rem; }}
+  [data-testid="stImage"] img {{ border-radius: 0.6rem; }}
+
+  [data-testid="stDialog"] [data-testid="stVerticalBlock"] {{ gap: 0.5rem; }}
+  [data-testid="stDialog"] h3 {{ padding-top: 0; }}
+  .facts {{ display: grid; grid-template-columns: max-content 1fr; margin: 0.5rem 0; font-size: 0.93rem;
+           border-top: 1px solid {HAIR}; }}
+  .facts > span {{ padding: 0.45rem 0; border-bottom: 1px solid {HAIR}; }}
+  .facts .k {{ color: {MUTED}; padding-right: 1.5rem; }}
+  .facts .v {{ color: {INK}; }}
+  .facts .v.restricted {{ font-weight: 500; }}
+  .facts .v.open {{ color: #63726E; }}
+  .badge {{ display: inline-block; padding: 0.1rem 0.5rem; border-radius: 0.35rem; font-weight: 550; font-size: 0.8rem; }}
+  .badge.new {{ background: #E8F2EE; color: {TEAL}; }}
+  .badge.same {{ background: #EBF0F6; color: #34506E; }}
+
+  /* Small, quick movements that confirm what just happened; off when the device asks for less motion. */
+  @keyframes rise {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+  @keyframes pop {{ from {{ opacity: 0; transform: scale(0.94); }} to {{ opacity: 1; transform: none; }} }}
+  [class*="st-key-chip-"] {{ animation: pop 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }}
+  [data-testid="stDialog"] [role="dialog"] {{ animation: rise 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }}
+  .st-key-results-head {{ animation: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }}
+  button, [data-baseweb="select"] > div, [data-baseweb="input"] {{
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, color 140ms ease; }}
+  [data-baseweb="select"] > div:hover, [data-baseweb="input"]:hover {{ border-color: #9DB8B0; }}
+  .brand img {{ transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }}
+  .brand:hover img {{ transform: rotate(-8deg); }}
+  @media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{ animation: none !important; transition: none !important; }}
+  }}
 </style>""")
 
 # --- Top bar, outside the page column: logo, name, subtitle, language. Stays visible. -------
@@ -512,8 +546,9 @@ if total == 0:
     st.markdown(f"**{t('none_found', reach=reach)}**")
     st.write(t("none_found_tip"))
 else:
-    st.markdown(f"#### {t('found_count', total=total)} {reach}")
-    st.caption(" · ".join(x for x in [order, when] if x))
+    with st.container(key="results-head"):
+        st.markdown(f"#### {t('found_count', total=total)} {reach}")
+        st.caption(" · ".join(x for x in [order, when] if x))
 
     show_distance = current["city"] is not None
     open_values = {t("type_all"), t("stage_any"), t("prior_any")}  # No restriction: shown quieter.
