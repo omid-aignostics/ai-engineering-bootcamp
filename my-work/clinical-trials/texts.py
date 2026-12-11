@@ -129,6 +129,8 @@ TEXTS = {
         "prior_help": "Meant is earlier treatment of this cancer, e.g. surgery, radiotherapy or medicines.",
         "facets_note": "Cancer type, stage and earlier treatment were read by AI from each trial's rules. Whether "
                        "taking part is possible is checked by the study team.",
+        "chip_city": "City",
+        "reset_all": "Reset all filters",
         "who": "For people with cancer and their families.",
         "narrow": "Narrow the search",
         "cancer_type": "Cancer type",
@@ -309,6 +311,8 @@ TEXTS = {
         "prior_help": "Gemeint ist eine Behandlung dieses Krebses, z. B. Operation, Bestrahlung oder Medikamente.",
         "facets_note": "Krebs-Typ, Stadium und Vorbehandlung hat eine KI aus den Studienregeln gelesen. Ob eine "
                        "Teilnahme möglich ist, prüft das Studienteam.",
+        "chip_city": "Stadt",
+        "reset_all": "Alle Filter zurücksetzen",
         "who": "Für Menschen mit Krebs und ihre Angehörigen.",
         "narrow": "Suche eingrenzen",
         "cancer_type": "Krebsart",

@@ -25,6 +25,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from facets import matches
+from trials import age_band_fits, sex_fits
 from texts import CITY_NAMES_DE, LANGUAGES, MONTHS_DE, TEXTS
 
 # API_ACCESS_KEY must be the same value as on the server this page talks to.
@@ -232,7 +233,9 @@ st.html("""<style>
   [data-testid="stDecoration"], [data-testid="stHeader"] { display: none; }
   .st-key-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: #FFFFFF;
                    border-bottom: 1px solid #E3E9E7; padding: 0.75rem 2rem; box-shadow: 0 1px 6px rgba(31,45,42,0.05); }
-  .st-key-filters { background: #EEF6F2; border-radius: 1rem; padding: 0.9rem 1.25rem 0.6rem; }
+  .st-key-filters { background: #EEF6F2; border-radius: 1rem; padding: 0.25rem 0.5rem; }
+  .st-key-filters [data-testid="stExpander"] details { border: none; background: transparent; }
+  .st-key-filters [data-testid="stExpander"] summary p { font-weight: 700; }
   .st-key-filters [data-baseweb="select"] > div { background: #FFFFFF; }
   .st-key-filters [data-testid="stButtonGroup"] button { min-height: 2.5rem; }  /* Same height as the dropdowns. */
   .st-key-nextstep { background: #FBF3EE; border-radius: 1rem; padding: 1.25rem 1.5rem; }
@@ -254,23 +257,66 @@ with st.container(key="topbar"):
 
 # --- Trust first: who it is for, where the data comes from, what is never asked --------------
 
-trust_col, explain_col = st.columns([4, 1.3], vertical_alignment="center")
+trust_col, explain_col, saved_col = st.columns([4, 1.4, 1.3], vertical_alignment="center")
 trust_col.caption(f"{t('who')} {t('trust_plain')}")
 if explain_col.button(t("what_is"), type="tertiary", icon=":material/help:"):
     st.dialog(t("what_is"), width="large")(what_is_a_trial)()
 
 # --- Filters right above the results: all optional, each one narrows the list -----------------
 
-with st.container(key="filters"):
-    title_col, saved_col = st.columns([4, 1.4], vertical_alignment="center")
-    title_col.markdown(f"**{t('narrow')}**")
+# The server is asked only about the place (city and distance). Age, sex and the medical points are
+# filtered here on the page, so every option can show how many trials it leaves, and so the medical
+# answers never leave the page (never sent to the server or to Claude, never saved).
+LOCAL_FILTERS = ("age_band", "sex", "f_type", "f_stage", "f_prior")
+try:
+    with st.spinner(t("searching")):
+        found = search(None, None, state.get("city"), state.get("travel") if state.get("city") else None)
+except ApiProblem as problem:
+    st.error(str(problem))
+    st.stop()
+base_trials = found["trials"]
+
+
+def passes(trial: dict, chosen: dict) -> bool:
+    limits = {"minimumAge": trial.get("minimum_age"), "maximumAge": trial.get("maximum_age"), "sex": trial.get("sex", "ALL")}
+    if chosen.get("age_band") and not age_band_fits(chosen["age_band"], limits):
+        return False
+    if chosen.get("sex") and not sex_fits(chosen["sex"], limits):
+        return False
+    return matches(trial.get("facets"), chosen.get("f_type"), chosen.get("f_stage"), chosen.get("f_prior"))
+
+
+chosen_now = {k: state.get(k) for k in LOCAL_FILTERS}
+
+
+def label_of(key: str, value: str) -> str:
+    return {"age_band": lambda v: v, "sex": t, "f_type": lambda v: t(f"t_{v}"),
+            "f_stage": lambda v: t(f"opt_{v}"), "f_prior": lambda v: t(f"opt_{v}")}[key](value)
+
+
+def counted(key: str):
+    return lambda value: f"{label_of(key, value)} ({sum(passes(x, {**chosen_now, key: value}) for x in base_trials)})"
+
+
+def clear(*keys: str) -> None:
+    """Callback for the filter labels: runs before the page is drawn again, so widget values may change."""
+    for key in keys:
+        state[key] = None
+    if "city" in keys:
+        state["travel"] = None
+
+
+# A folding section, open at first. Its label stays the same, so it keeps its open/closed state;
+# the active filters are shown as labels below it, visible even when it is closed.
+with st.container(key="filters"), st.expander(t("narrow"), expanded=True, icon=":material/tune:"):
     # Bottom-aligned, so fields of different heights (buttons vs. dropdowns) sit on one line.
     cancer_col, age_col, sex_col, city_col, travel_col = st.columns([1.1, 1.1, 1, 1.2, 1.4],
                                                                      vertical_alignment="bottom")
     cancer_col.selectbox(t("cancer_type"), ["breast"], format_func=lambda v: t(f"cancer_{v}"), key="cancer",
                          help=t("cancer_help"))
-    age_col.selectbox(t("age"), opts["age_bands"], index=None, placeholder=t("all_ages"), key="age_band")
-    sex_col.segmented_control(t("sex"), ["female", "male"], format_func=t, key="sex", width="stretch")
+    age_col.selectbox(t("age"), opts["age_bands"], format_func=counted("age_band"), index=None,
+                      placeholder=t("all_ages"), key="age_band")
+    sex_col.segmented_control(t("sex"), ["female", "male"], format_func=counted("sex"), key="sex", width="stretch")
     city_col.selectbox(t("city"), opts["cities"]["Germany"], format_func=city_name, index=None,
                        placeholder=t("all_cities"), key="city")
     travel_col.selectbox(t("travel"), [o["value"] for o in opts["travel"]], format_func=lambda v: t(f"travel_{v}"),
@@ -278,19 +324,35 @@ with st.container(key="filters"):
                          key="travel", help=t("travel_help"), disabled=not state.get("city"))
     st.caption(t("medical_label"))
     type_col, stage_col, prior_col, _, _ = st.columns([1.1, 1.1, 1, 1.2, 1.4], vertical_alignment="bottom")
-    type_col.selectbox(t("col_ctype"), ["hr", "her2", "tnbc"], format_func=lambda v: t(f"t_{v}"), index=None,
+    type_col.selectbox(t("col_ctype"), ["hr", "her2", "tnbc"], format_func=counted("f_type"), index=None,
                        placeholder=t("f_any"), key="f_type", help=t("type_help"))
-    stage_col.selectbox(t("col_stage"), ["early", "advanced"], format_func=lambda v: t(f"opt_{v}"), index=None,
+    stage_col.selectbox(t("col_stage"), ["early", "advanced"], format_func=counted("f_stage"), index=None,
                         placeholder=t("f_any"), key="f_stage", help=t("stage_help"))
-    prior_col.selectbox(t("col_prior"), ["untreated", "treated"], format_func=lambda v: t(f"opt_{v}"), index=None,
+    prior_col.selectbox(t("col_prior"), ["untreated", "treated"], format_func=counted("f_prior"), index=None,
                         placeholder=t("f_any"), key="f_prior", help=t("prior_help"))
 current = answers()
 complete = all(current.values())
-# The medical filters work only here on the page: never sent to the server, never sent to Claude, never saved.
 medical = (state.get("f_type"), state.get("f_stage"), state.get("f_prior"))
 
+# Active filters as small labels: one click removes one; the last one resets everything.
+active = [(key, f"{name}: {shown}") for key, name, shown in [
+    ("age_band", t("age"), state.get("age_band")),
+    ("sex", t("sex"), state.get("sex") and t(state["sex"])),
+    ("city", t("chip_city"), state.get("city") and city_name(state["city"])),
+    ("travel", t("travel"), state.get("travel") and t(f"travel_{state['travel']}")),
+    ("f_type", t("col_ctype"), state.get("f_type") and t(f"t_{state['f_type']}")),
+    ("f_stage", t("col_stage"), state.get("f_stage") and t(f"opt_{state['f_stage']}")),
+    ("f_prior", t("col_prior"), state.get("f_prior") and t(f"opt_{state['f_prior']}")),
+] if shown]
+if active:
+    with st.container(horizontal=True, gap="small"):
+        for key, text in active:
+            st.button(text, key=f"chip-{key}", icon=":material/close:", on_click=clear, args=(key,))
+        st.button(t("reset_all"), key="chip-all", type="tertiary",
+                  on_click=clear, args=("age_band", "sex", "city", "travel", "f_type", "f_stage", "f_prior"))
+
 # Saved search: open one with a code, save these criteria, or delete. Next to the criteria it stores.
-with saved_col.popover(t("have_code"), width="stretch"):
+with saved_col.popover(t("have_code"), icon=":material/bookmark:", width="stretch"):
     if state.loaded_code:
         st.caption(t("saved_same") if current == state.saved_answers else t("saved_changed"))
         if st.button(t("delete")):
@@ -339,16 +401,9 @@ if "flash" in state:
 
 # --- Results, at once: all open trials, narrowed by whatever was chosen --------------------------
 
-try:
-    with st.spinner(t("searching")):
-        found = search(**current)
-except ApiProblem as problem:
-    st.error(str(problem))
-    st.stop()
-
-total, trials = found["total_found"], found["trials"]
-if any(medical):
-    trials = [x for x in trials if matches(x.get("facets"), *medical)]
+total, trials = found["total_found"], base_trials
+if any(chosen_now.values()):
+    trials = [x for x in base_trials if passes(x, chosen_now)]
     total = len(trials)
 if current["city"]:
     reach = travel_phrase(current["travel"] or "whole_country", current["city"])

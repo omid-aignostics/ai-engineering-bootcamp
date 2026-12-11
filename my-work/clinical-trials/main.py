@@ -153,6 +153,9 @@ class TrialOut(BaseModel):
     line_de: str | None  # One-line description for the table, at most 70 characters (short_lines.py).
     line_en: str | None  # The same in English.
     facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
+    sex: str  # Registry field: "ALL", "FEMALE" or "MALE".
+    minimum_age: str | None  # Registry fields, e.g. "18 Years"; None = no limit.
+    maximum_age: str | None
     number: int | None  # Fixed short number, e.g. 104 for "Studie 104" (trial_numbers.py); None without a database.
 
 
@@ -234,6 +237,9 @@ def search(body: SearchRequest) -> SearchResponse:
                          line_de=reads.get(h.nct_id, {}).get("line_de"),
                          line_en=reads.get(h.nct_id, {}).get("line_en"),
                          facets=facets.facets(reads[h.nct_id]["answers"]) if h.nct_id in reads else None,
+                         sex=h.study.get("eligibilityModule", {}).get("sex", "ALL"),
+                         minimum_age=h.study.get("eligibilityModule", {}).get("minimumAge"),
+                         maximum_age=h.study.get("eligibilityModule", {}).get("maximumAge"),
                          number=numbers.get(h.nct_id)) for h in kept],
         not_breast_cancer_hidden=len(hits) - len(kept),
         not_read_yet=sum(h.nct_id not in reads for h in kept),
