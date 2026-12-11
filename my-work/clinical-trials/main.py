@@ -38,6 +38,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
+import facets
 import profiles
 import trial_numbers
 import trial_reads
@@ -151,6 +152,7 @@ class TrialOut(BaseModel):
     summary_de: str | None  # The same sentence in German (translate.py); None = not translated yet.
     line_de: str | None  # One-line description for the table, at most 70 characters (short_lines.py).
     line_en: str | None  # The same in English.
+    facets: dict | None  # Type, stage and earlier treatment the trial requires (facets.py); None = not read yet.
     number: int | None  # Fixed short number, e.g. 104 for "Studie 104" (trial_numbers.py); None without a database.
 
 
@@ -231,6 +233,7 @@ def search(body: SearchRequest) -> SearchResponse:
                          summary_de=reads.get(h.nct_id, {}).get("summary_de"),
                          line_de=reads.get(h.nct_id, {}).get("line_de"),
                          line_en=reads.get(h.nct_id, {}).get("line_en"),
+                         facets=facets.facets(reads[h.nct_id]["answers"]) if h.nct_id in reads else None,
                          number=numbers.get(h.nct_id)) for h in kept],
         not_breast_cancer_hidden=len(hits) - len(kept),
         not_read_yet=sum(h.nct_id not in reads for h in kept),

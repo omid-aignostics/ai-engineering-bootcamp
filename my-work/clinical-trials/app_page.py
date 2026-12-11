@@ -24,6 +24,7 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+from facets import matches
 from texts import CITY_NAMES_DE, LANGUAGES, MONTHS_DE, TEXTS
 
 # API_ACCESS_KEY must be the same value as on the server this page talks to.
@@ -183,6 +184,19 @@ def what_is_a_trial() -> None:
     st.markdown(f"**{t('gain_title')}**\n{t('gains')}")
 
 
+def facet_texts(trial: dict) -> tuple[str, str, str]:
+    """The three medical columns in words; empty when the trial has no reading yet."""
+    f = trial.get("facets")
+    if not f:
+        return "", "", ""
+    if f["type"] == "all":
+        cancer_type = t("type_all")
+    else:
+        names = [t(f"t_{x}") for x in f["type"]]
+        cancer_type = t("type_only", types=names[0]) if len(names) == 1 else t("type_or").join(names)
+    return cancer_type, t(f"stage_{f['stage']}"), t(f"prior_{f['prior']}")
+
+
 def line(trial: dict) -> str:
     """The one-line table description in the page language; else the full summary; else the title."""
     return trial.get(f"line_{state.lang}") or summary(trial)
@@ -252,8 +266,18 @@ with st.container(key="filters"):
     travel_col.selectbox(t("travel"), [o["value"] for o in opts["travel"]], format_func=lambda v: t(f"travel_{v}"),
                          index=None, placeholder=t("choose_distance") if state.get("city") else t("city_first"),
                          key="travel", help=t("travel_help"), disabled=not state.get("city"))
+    st.caption(t("medical_label"))
+    type_col, stage_col, prior_col, _, _ = st.columns([1.1, 1.1, 1, 1.2, 1.4], vertical_alignment="bottom")
+    type_col.selectbox(t("col_ctype"), ["hr", "her2", "tnbc"], format_func=lambda v: t(f"t_{v}"), index=None,
+                       placeholder=t("f_any"), key="f_type", help=t("type_help"))
+    stage_col.selectbox(t("col_stage"), ["early", "advanced"], format_func=lambda v: t(f"opt_{v}"), index=None,
+                        placeholder=t("f_any"), key="f_stage", help=t("stage_help"))
+    prior_col.selectbox(t("col_prior"), ["untreated", "treated"], format_func=lambda v: t(f"opt_{v}"), index=None,
+                        placeholder=t("f_any"), key="f_prior", help=t("prior_help"))
 current = answers()
 complete = all(current.values())
+# The medical filters work only here on the page: never sent to the server, never sent to Claude, never saved.
+medical = (state.get("f_type"), state.get("f_stage"), state.get("f_prior"))
 
 # Saved search: open one with a code, save these criteria, or delete. Next to the criteria it stores.
 with saved_col.popover(t("have_code"), width="stretch"):
@@ -313,6 +337,9 @@ except ApiProblem as problem:
     st.stop()
 
 total, trials = found["total_found"], found["trials"]
+if any(medical):
+    trials = [x for x in trials if matches(x.get("facets"), *medical)]
+    total = len(trials)
 if current["city"]:
     reach = travel_phrase(current["travel"] or "whole_country", current["city"])
     order = t("sorted")
@@ -331,17 +358,20 @@ else:
         t("col_number"): x.get("number"),
         t("col_summary"): line(x),
         t("col_type"): t("treatment_short") if x["study_type"] == "INTERVENTIONAL" else t("observational_short"),
+        **dict(zip([t("col_ctype"), t("col_stage"), t("col_prior")], facet_texts(x))),
         t("col_distance"): x["nearest_site"]["distance_km"],
-        t("col_place"): " ".join(p for p in [x["nearest_site"].get("zip", ""), x["nearest_site"]["city"]] if p),
     } for x in trials])
     colours = {t("treatment_short"): "background-color: #E3F2EC; color: #1E6B57; font-weight: 600",
                t("observational_short"): "background-color: #E6EEF8; color: #2B5A8C; font-weight: 600"}
-    styled = table.style.map(lambda v: colours.get(v, ""), subset=[t("col_type")])
-    columns = ([t("col_number")] if table[t("col_number")].notna().any() else []) + [t("col_summary"), t("col_type")] \
-        + ([t("col_distance")] if show_distance else []) + [t("col_place")]
+    open_values = {t("type_all"), t("stage_any"), t("prior_any")}  # No restriction: shown quieter.
+    medical_cols = [t("col_ctype"), t("col_stage"), t("col_prior")]
+    styled = (table.style.map(lambda v: colours.get(v, ""), subset=[t("col_type")])
+              .map(lambda v: "color: #7A8A86" if v in open_values else "font-weight: 600", subset=medical_cols))
+    columns = ([t("col_number")] if table[t("col_number")].notna().any() else []) \
+        + [t("col_summary"), t("col_type"), *medical_cols] + ([t("col_distance")] if show_distance else [])
     picked = st.dataframe(
         styled,
-        key=f"table-{state.get('table_version', 0)}-{state.lang}-{'-'.join(str(v) for v in current.values())}",
+        key=f"table-{state.get('table_version', 0)}-{state.lang}-{'-'.join(str(v) for v in (*current.values(), *medical))}",
         on_select="rerun",
         selection_mode=["multi-row", "single-cell"],  # A click on any cell opens the pop-up; checkboxes: later.
         hide_index=True,
@@ -351,6 +381,9 @@ else:
         column_config={
             t("col_number"): st.column_config.NumberColumn(format="%d", width="small"),
             t("col_summary"): st.column_config.TextColumn(width="large"),
+            t("col_ctype"): st.column_config.TextColumn(help=t("type_help")),
+            t("col_stage"): st.column_config.TextColumn(help=t("stage_help")),
+            t("col_prior"): st.column_config.TextColumn(help=t("prior_help")),
             t("col_distance"): st.column_config.NumberColumn(format="%d km", help=t("distance_help")),
         },
     )
@@ -359,7 +392,7 @@ else:
         state.table_version = state.get("table_version", 0) + 1  # Clears the click, so the same row opens again.
         st.dialog(t("details"), width="large")(trial_details)(trials[cells[0][0]])
 
-    notes = [t("table_note")]
+    notes = [t("table_note"), t("facets_note")]
     if total > len(found["trials"]):
         notes.append(t("only_nearest", shown=len(found["trials"]), total=total))
     if found.get("not_breast_cancer_hidden"):

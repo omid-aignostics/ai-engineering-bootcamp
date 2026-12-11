@@ -15,7 +15,8 @@ import reader
 
 MAX_CHARS = 70
 BATCH = 40
-BANNED = re.compile(r"(eligib|qualif|geeignet|eignung|prozent|percent|\d+\s?%|\bscore)", re.IGNORECASE)
+BANNED = re.compile(r"(eligib|qualif|geeignet|eignung|prozent|percent|\d+\s?%|\bscore|betroffen|erkrankte)",
+                    re.IGNORECASE)
 
 PROMPT = f"""Shorten each trial summary to one line of about 55 characters (never more than {MAX_CHARS}), in German
 ("de") and English ("en"), for a table that people scan to find trials worth asking about.
@@ -27,7 +28,8 @@ PROMPT = f"""Shorten each trial summary to one line of about 55 characters (neve
   the trials apart: every trial in the table is about cancer.
 - Plain everyday words; drug names only when short and central. No abbreviations a layperson
   would not know, no study acronyms, no full stop at the end.
-- Natural German as a native writer would say it, not a word-for-word translation.
+- Natural German as a native writer would say it, not a word-for-word translation. Never call people
+  "Betroffene" or "Erkrankte"; say "Frauen", "Menschen" or leave the people out.
 - Never promise anything, never say whether anyone can take part, never use "geeignet", "eligible",
   a percentage or a score.
 
